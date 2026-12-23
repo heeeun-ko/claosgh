@@ -11,6 +11,11 @@ spring:
       hibernate.jdbc.time_zone: Asia/Seoul
   jackson:
     time-zone: Asia/Seoul
+    deserialization:
+      accept-float-as-int: false
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
   session:
     timeout: 30d
     jdbc:
@@ -30,3 +35,28 @@ management:
     web:
       exposure:
         include: health
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "local & !prod & !test"
+
+springdoc:
+  api-docs:
+    enabled: true
+  paths-to-match: /api/**
+  override-with-generic-response: false
+  default-produces-media-type: application/json
+  swagger-ui:
+    enabled: true
+    disable-swagger-default-url: true
+    try-it-out-enabled: true
+    csrf:
+      enabled: true

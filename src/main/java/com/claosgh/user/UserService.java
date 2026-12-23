@@ -2,7 +2,8 @@ package com.claosgh.user;
 
 import java.util.Optional;
 import java.util.function.Supplier;
-
+import com.claosgh.global.error.BusinessException;
+import com.claosgh.global.error.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +17,15 @@ public class UserService {
 
 	public Optional<User> findById(long id) {
 		return users.findById(id);
+	}
+
+	public User requireUser(long id) {
+		return findById(id).orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+	}
+
+	@Transactional
+	public User requireUserForUpdate(long id) {
+		return users.findForUpdateById(id).orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
 	}
 
 	public Optional<User> findByEmail(String email) {

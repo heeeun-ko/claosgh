@@ -1,0 +1,46 @@
+package com.claosgh.person;
+
+import java.util.List;
+
+import com.claosgh.global.error.BusinessException;
+import com.claosgh.global.error.ErrorCode;
+import com.claosgh.user.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class PersonService {
+
+	private final PersonRepository persons;
+	private final UserService users;
+
+	@Transactional(readOnly = true)
+	public List<PersonResponse> list(long userId, boolean includeInactive) {
+		return persons.findSettings(userId, includeInactive).stream().map(PersonResponse::from).toList();
+	}
+
+	public PersonResponse create(long userId, PersonRequest request) {
+		var person = new Person(users.requireUser(userId), request.name().strip());
+		return PersonResponse.from(persons.save(person));
+	}
+
+	public PersonResponse update(long userId, long id, PersonRequest request) {
+		var person = forUpdate(userId, id);
+		person.rename(request.name().strip());
+		return PersonResponse.from(person);
+	}
+
+	public PersonResponse changeActive(long userId, long id, boolean active) {
+		var person = forUpdate(userId, id);
+		person.changeActive(active);
+		return PersonResponse.from(person);
+	}
+
+	private Person forUpdate(long userId, long id) {
+		return persons.findForUpdateByIdAndUser_Id(id, userId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+	}
+}

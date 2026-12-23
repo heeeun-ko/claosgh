@@ -17,8 +17,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ColumnDefault;
-
 import static com.claosgh.global.DomainChecks.require;
+import static com.claosgh.global.DomainChecks.requireField;
 import static com.claosgh.global.DomainChecks.requiredText;
 
 @Getter
@@ -73,18 +73,34 @@ public class PaymentMethod extends BaseEntity {
 
 	public PaymentMethod(User user, String name, PaymentMethodType type, PaymentCycle paymentCycle,
 			Long performanceTarget, String performanceBenefit, AnnualFee annualFee) {
-		require(user != null && type != null);
-		require((type == PaymentMethodType.CREDIT) == (paymentCycle != null));
-		require(type.isCard() || (performanceTarget == null && annualFee == null));
-		require(performanceTarget == null || performanceTarget >= 0);
-
+		require(user != null);
+		requireField(type != null, "type", "결제수단 종류를 입력해 주세요.");
 		this.user = user;
-		this.name = requiredText(name);
 		this.type = type;
+		revise(name, type, paymentCycle, performanceTarget, performanceBenefit, annualFee);
+	}
+
+	public void revise(String name, PaymentMethodType requestedType, PaymentCycle paymentCycle,
+			Long performanceTarget, String performanceBenefit, AnnualFee annualFee) {
+		requireField(requestedType == null || type == requestedType, "type", "등록된 결제수단 종류는 변경할 수 없습니다.");
+		if (type == PaymentMethodType.CREDIT) {
+			requireField(paymentCycle != null, "closingDay", "신용카드는 마감일, 결제일, 결제월 차이가 필요합니다.");
+		} else {
+			requireField(paymentCycle == null, "closingDay", "결제 주기는 신용카드에만 설정할 수 있습니다.");
+		}
+		requireField(type.isCard() || performanceTarget == null, "performanceTarget", "실적 목표는 카드에만 설정할 수 있습니다.");
+		requireField(type.isCard() || annualFee == null, "annualFee", "연회비는 카드에만 설정할 수 있습니다.");
+		requireField(performanceTarget == null || performanceTarget >= 0, "performanceTarget", "실적 목표는 0원 이상이어야 합니다.");
+
+		this.name = requiredText(name);
 		this.paymentCycle = paymentCycle;
 		this.performanceTarget = performanceTarget;
 		this.performanceBenefit = performanceBenefit;
 		this.annualFee = annualFee;
+	}
+
+	public void changeActive(boolean active) {
+		this.active = active;
 	}
 
 	public boolean supportsInstallments() {

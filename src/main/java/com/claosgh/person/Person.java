@@ -37,7 +37,15 @@ public class Person extends BaseEntity {
 	public Person(User user, String name) {
 		require(user != null);
 		this.user = user;
+		rename(name);
+	}
+
+	public void rename(String name) {
 		this.name = requiredText(name);
+	}
+
+	public void changeActive(boolean active) {
+		this.active = active;
 	}
 
 	public void requireForNewExpense(User owner) {

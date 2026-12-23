@@ -52,12 +52,20 @@ public class Category extends BaseEntity {
 
 	public Category(User user, CategoryType type, String name, String color, int sortOrder) {
 		require(user != null && type != null);
-		require(color != null && color.matches("#[0-9A-Fa-f]{6}"));
 		this.user = user;
 		this.type = type;
+		revise(name, color, sortOrder);
+	}
+
+	public void revise(String name, String color, int sortOrder) {
+		require(color != null && color.matches("#[0-9A-Fa-f]{6}"));
 		this.name = requiredText(name);
 		this.color = color;
 		this.sortOrder = sortOrder;
+	}
+
+	public void changeActive(boolean active) {
+		this.active = active;
 	}
 
 	public void requireForNewExpense(User owner) {

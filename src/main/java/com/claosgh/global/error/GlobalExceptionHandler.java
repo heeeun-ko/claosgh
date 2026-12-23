@@ -1,6 +1,7 @@
 package com.claosgh.global.error;
 
 import java.util.List;
+import org.hibernate.exception.ConstraintViolationException;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,9 +23,24 @@ import tools.jackson.core.JacksonException;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+	@ExceptionHandler(ConstraintViolationException.class)
+	ProblemDetail handleConstraintViolation(ConstraintViolationException exception) {
+		if ("uk_category_user_type_name".equals(exception.getConstraintName())) {
+			return ErrorCode.DUPLICATE_NAME.problem();
+		}
+		throw exception;
+	}
+
 	@ExceptionHandler(BusinessException.class)
 	ProblemDetail handleBusinessException(BusinessException exception) {
 		return exception.getCode().problem();
+	}
+
+	@ExceptionHandler(InvalidFieldException.class)
+	ProblemDetail handleInvalidField(InvalidFieldException exception) {
+		var problem = ErrorCode.VALIDATION_FAILED.problem();
+		problem.setProperty("errors", List.of(new InputError(exception.getField(), exception.getMessage())));
+		return problem;
 	}
 
 	@Override

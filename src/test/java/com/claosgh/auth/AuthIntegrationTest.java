@@ -69,6 +69,19 @@ class AuthIntegrationTest {
 	}
 
 	@Test
+	void swaggerIsUnavailableOutsideLocalEvenWithAnAuthenticatedSession() throws Exception {
+		var login = login(csrfCookie());
+		var session = login.getCookie(SESSION);
+		var csrf = login.getCookie(CSRF_COOKIE);
+		for (String path : new String[]{"/swagger-ui/index.html", "/v3/api-docs", "/v3/api-docs.yaml", "/v3/api-docs/swagger-config"}) {
+			mvc.perform(get(path)).andExpect(status().isUnauthorized());
+			mvc.perform(get(path).cookie(session)).andExpect(status().isNotFound());
+		}
+		mvc.perform(post("/api/auth/logout").cookie(session, csrf).header(CSRF_HEADER, csrf.getValue()))
+				.andExpect(status().isNoContent());
+	}
+
+	@Test
 	void loginRequiresMatchingCookieAndHeader() throws Exception {
 		var csrf = csrfCookie();
 		for (var request : new MockHttpServletRequestBuilder[]{

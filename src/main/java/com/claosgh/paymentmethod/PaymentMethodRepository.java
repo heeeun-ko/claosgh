@@ -1,7 +1,11 @@
 package com.claosgh.paymentmethod;
 
+import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
 public interface PaymentMethodRepository extends Repository<PaymentMethod, Long> {
@@ -9,4 +13,14 @@ public interface PaymentMethodRepository extends Repository<PaymentMethod, Long>
 	PaymentMethod save(PaymentMethod paymentMethod);
 
 	Optional<PaymentMethod> findByIdAndUser_Id(Long id, Long userId);
+
+	@Query("""
+			select m from PaymentMethod m
+			where m.user.id = :userId and (:includeInactive = true or m.active = true)
+			order by m.id
+			""")
+	List<PaymentMethod> findSettings(long userId, boolean includeInactive);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<PaymentMethod> findForUpdateByIdAndUser_Id(long id, long userId);
 }
