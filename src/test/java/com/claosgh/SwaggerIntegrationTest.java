@@ -81,6 +81,23 @@ class SwaggerIntegrationTest {
 		assertThat(schemas.at("/MonthlyCardPaymentsResponse/example/totalAmount").asLong()).isEqualTo(405000);
 	}
 
+	@Test
+	void documentsMonthlyCalendarAndCardSummary() throws Exception {
+		var docs = apiDocs();
+		for (String path : new String[]{"/api/calendar", "/api/cards/summary"}) {
+			var operation = docs.path("paths").path(path).path("get");
+			assertThat(operation.path("parameters")).hasSize(1);
+			var month = operation.at("/parameters/0");
+			assertThat(month.path("name").asString()).isEqualTo("month");
+			assertThat(month.path("required").asBoolean()).isTrue();
+			assertThat(month.path("example").asString()).isEqualTo("2026-12");
+			assertThat(operation.path("responses").propertyNames()).contains("200", "400", "401");
+		}
+		var schemas = docs.at("/components/schemas");
+		assertThat(schemas.at("/CalendarResponse/example/days/0/spent").asLong()).isEqualTo(1_200_000);
+		assertThat(schemas.at("/CardSummaryResponse/example/cards/0/dueNextMonth/amount").asLong()).isEqualTo(400_000);
+	}
+
 	private MockHttpServletResponse loginFromSwaggerPage() throws Exception {
 		var page = mvc.perform(get("/swagger-ui/index.html"))
 				.andExpect(status().isOk())

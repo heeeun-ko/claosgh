@@ -49,7 +49,8 @@ public class OpenApiConfiguration {
 		var info = new Info().title("Claosgh 가계부 API").version("1단계")
 				.description("""
 						**인증 → 로그인**에서 예시를 초기 계정의 이메일과 비밀번호로 바꾸고 **Execute**를 누르세요.
-						204가 나오면 설정에서 카테고리와 결제수단 ID를 확인한 후 **지출**과 **카드값** API를 실행할 수 있습니다.
+						204가 나오면 설정에서 카테고리와 결제수단 ID를 확인하고 **지출**을 등록하세요.
+						**캘린더**와 **카드 탭**에서 사용 월별 지출과 실적을, **카드값**에서 결제 예정 월별 회차를 확인할 수 있습니다.
 
 						브라우저가 세션 쿠키를 유지하고 Swagger UI가 CSRF 헤더를 자동으로 보냅니다.
 						로그아웃 후 다시 로그인할 때는 페이지를 새로고침하세요.
@@ -57,7 +58,8 @@ public class OpenApiConfiguration {
 		return new OpenAPI().info(info).tags(List.of(
 				new Tag().name("인증"), new Tag().name("카테고리"),
 				new Tag().name("결제수단"), new Tag().name("사람"),
-				new Tag().name("지출"), new Tag().name("카드값")));
+				new Tag().name("지출"), new Tag().name("카드값"),
+				new Tag().name("캘린더"), new Tag().name("카드 탭")));
 	}
 
 	@Bean
