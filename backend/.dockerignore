@@ -1,0 +1,8 @@
+# bootJar 빌드에 필요한 파일만 전송한다. 로컬 .env와 빌드 결과는 제외한다.
+**
+!gradlew
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+!build.gradle
+!settings.gradle
+!src/main/**
