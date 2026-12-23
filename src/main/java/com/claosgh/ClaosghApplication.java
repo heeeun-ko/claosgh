@@ -1,4 +1,4 @@
-package com.example.claosgh;
+package com.claosgh;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
