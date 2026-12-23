@@ -14,6 +14,9 @@ public interface PersonRepository extends Repository<Person, Long> {
 
 	Optional<Person> findByIdAndUser_Id(Long id, Long userId);
 
+	@Lock(LockModeType.PESSIMISTIC_READ)
+	List<Person> findByUser_IdAndIdInOrderById(long userId, List<Long> ids);
+
 	@Query("""
 			select p from Person p
 			where p.user.id = :userId and (:includeInactive = true or p.active = true)

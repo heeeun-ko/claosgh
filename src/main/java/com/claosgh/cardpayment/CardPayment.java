@@ -21,6 +21,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import static com.claosgh.global.DomainChecks.require;
+import static com.claosgh.global.DomainChecks.requireField;
 
 @Getter
 @Entity
@@ -56,5 +57,10 @@ public class CardPayment extends BaseEntity {
 		this.installmentNo = installmentNo;
 		this.amount = amount;
 		this.dueDate = dueDate;
+	}
+
+	public void changeAmount(long amount) {
+		requireField(amount > 0, "amount", "회차 금액은 1원 이상이어야 합니다.");
+		this.amount = amount;
 	}
 }

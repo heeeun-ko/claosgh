@@ -2,6 +2,7 @@ package com.claosgh.expense;
 
 import java.time.LocalDate;
 
+import com.claosgh.cardpayment.InstallmentPlan;
 import com.claosgh.category.Category;
 import com.claosgh.global.BaseEntity;
 import com.claosgh.paymentmethod.PaymentMethod;
@@ -21,6 +22,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ColumnDefault;
 
 import static com.claosgh.global.DomainChecks.require;
+import static com.claosgh.global.DomainChecks.requireField;
 import static com.claosgh.global.DomainChecks.requiredText;
 
 @Getter
@@ -77,28 +79,51 @@ public class Expense extends BaseEntity {
 
 	public Expense(User user, Category category, PaymentMethod paymentMethod, String title, long amount,
 			LocalDate usedDate, int installmentMonths, boolean performanceExcluded, String memo) {
-		require(user != null && category != null && usedDate != null);
-		category.requireForNewExpense(user);
-		if (paymentMethod != null) {
+		require(user != null);
+		this.user = user;
+		revise(category, paymentMethod, title, amount, usedDate, installmentMonths, performanceExcluded, memo);
+	}
+
+	/** 회차를 다시 계산해야 하는 변경인지 반환한다. */
+	public boolean revise(Category category, PaymentMethod paymentMethod, String title, long amount,
+			LocalDate usedDate, int installmentMonths, boolean performanceExcluded, String memo) {
+		require(category != null && usedDate != null);
+		if (!sameSetting(this.category, category)) {
+			category.requireForNewExpense(user);
+		}
+		boolean methodChanged = !sameSetting(this.paymentMethod, paymentMethod);
+		if (methodChanged && paymentMethod != null) {
 			paymentMethod.requireForNewExpense(user);
 		}
-		require(installmentMonths >= 1 && installmentMonths <= 36 && amount >= installmentMonths);
-		require(installmentMonths == 1 || (paymentMethod != null && paymentMethod.supportsInstallments()));
+		var plan = new InstallmentPlan(amount, installmentMonths);
+		requireField(plan.months() == 1 || (paymentMethod != null && paymentMethod.supportsInstallments()),
+				"installmentMonths", "신용카드만 할부로 결제할 수 있습니다.");
+		boolean recalculate = methodChanged || this.amount != amount || !usedDate.equals(this.usedDate)
+				|| this.installmentMonths != installmentMonths;
 
-		this.user = user;
+		this.title = requiredText(title);
 		this.category = category;
 		this.paymentMethod = paymentMethod;
-		this.title = requiredText(title);
-		this.amount = amount;
+		this.amount = plan.amount();
 		this.myAmount = amount;
 		this.usedDate = usedDate;
-		this.installmentMonths = installmentMonths;
+		this.installmentMonths = plan.months();
 		this.performanceExcluded = performanceExcluded;
 		this.memo = memo;
+		return recalculate;
+	}
+
+	private static boolean sameSetting(BaseEntity current, BaseEntity selected) {
+		return current == selected || (current != null && selected != null && current.getId() != null
+				&& current.getId().equals(selected.getId()));
+	}
+
+	public boolean hasCardPayments() {
+		return paymentMethod != null && paymentMethod.supportsInstallments();
 	}
 
 	public void requireCardPayment(int installmentNo) {
-		require(paymentMethod != null && paymentMethod.supportsInstallments());
+		require(hasCardPayments());
 		require(installmentNo >= 1 && installmentNo <= installmentMonths);
 	}
 }

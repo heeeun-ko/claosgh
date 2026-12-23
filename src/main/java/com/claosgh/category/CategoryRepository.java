@@ -14,6 +14,9 @@ public interface CategoryRepository extends Repository<Category, Long> {
 
 	Optional<Category> findByIdAndUser_Id(Long id, Long userId);
 
+	@Lock(LockModeType.PESSIMISTIC_READ)
+	Optional<Category> findForExpenseByIdAndUser_Id(long id, long userId);
+
 	@Query("""
 			select c from Category c
 			where c.user.id = :userId and c.type = :type and (:includeInactive = true or c.active = true)

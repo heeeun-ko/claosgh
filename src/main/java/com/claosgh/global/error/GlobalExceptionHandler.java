@@ -76,6 +76,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			case MethodArgumentTypeMismatchException mismatch ->
 					List.of(new InputError(mismatch.getName(), "입력 형식을 확인해 주세요."));
 			case HttpMessageNotReadableException unreadable
+					when unreadable.getMostSpecificCause() instanceof InvalidFieldException invalid ->
+					List.of(new InputError(invalid.getField(), invalid.getMessage()));
+			case HttpMessageNotReadableException unreadable
 					when unreadable.getCause() instanceof JacksonException json && !json.getPath().isEmpty() ->
 					List.of(new InputError(jsonField(json), "입력 형식을 확인해 주세요."));
 			default -> List.of(new InputError("body", "요청 본문 형식을 확인해 주세요."));

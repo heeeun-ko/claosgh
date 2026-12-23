@@ -10,16 +10,20 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import static com.claosgh.PostgresTestConfiguration.INITIAL_EMAIL;
 import static com.claosgh.PostgresTestConfiguration.INITIAL_PASSWORD;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -54,7 +58,30 @@ class SwaggerIntegrationTest {
 	}
 
 	@Test
-	void swaggerCookieSupportsLoginAndAllPaymentMethodExamples() throws Exception {
+	void documentsExpenseAndCardPaymentRequests() throws Exception {
+		var docs = apiDocs();
+		var paths = docs.path("paths");
+		var expenses = paths.path("/api/expenses");
+		assertThat(expenses.at("/get/parameters")).hasSize(4);
+		assertThat(expenses.at("/post/responses/201").isObject()).isTrue();
+		assertThat(expenses.at("/post/responses/404").isObject()).isTrue();
+		var detail = paths.path("/api/expenses/{id}");
+		assertThat(detail.at("/get/responses/200").isObject()).isTrue();
+		assertThat(detail.at("/put/responses/200").isObject()).isTrue();
+		assertThat(detail.at("/delete/responses/204").isObject()).isTrue();
+		var month = paths.path("/api/card-payments").at("/get/parameters/0");
+		assertThat(month.path("name").asString()).isEqualTo("month");
+		assertThat(month.path("required").asBoolean()).isTrue();
+		assertThat(month.at("/schema/type").asString()).isEqualTo("string");
+		assertThat(paths.path("/api/card-payments/{id}").at("/patch/responses/200").isObject()).isTrue();
+		var schemas = docs.at("/components/schemas");
+		assertThat(schemas.at("/ExpenseRequest/properties").has("myAmount")).isFalse();
+		assertThat(schemas.at("/ExpenseRequest/example/installmentMonths").asInt()).isEqualTo(3);
+		assertThat(schemas.at("/ExpenseResponse/example/cardPayments")).hasSize(3);
+		assertThat(schemas.at("/MonthlyCardPaymentsResponse/example/totalAmount").asLong()).isEqualTo(405000);
+	}
+
+	private MockHttpServletResponse loginFromSwaggerPage() throws Exception {
 		var page = mvc.perform(get("/swagger-ui/index.html"))
 				.andExpect(status().isOk())
 				.andExpect(cookie().httpOnly("XSRF-TOKEN", false))
@@ -66,10 +93,15 @@ class SwaggerIntegrationTest {
 				.contains("requestInterceptor", "XSRF-TOKEN", "X-XSRF-TOKEN");
 
 		var csrf = page.getCookie("XSRF-TOKEN");
-		var login = mvc.perform(post("/api/auth/login").cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue())
+		return mvc.perform(post("/api/auth/login").cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue())
 						.contentType(MediaType.APPLICATION_JSON)
 						.content(mapper.writeValueAsBytes(new LoginRequest(INITIAL_EMAIL, INITIAL_PASSWORD))))
 				.andExpect(status().isNoContent()).andReturn().getResponse();
+	}
+
+	@Test
+	void swaggerCookieSupportsLoginAndAllPaymentMethodExamples() throws Exception {
+		var login = loginFromSwaggerPage();
 		var nextCsrf = login.getCookie("XSRF-TOKEN");
 		var session = login.getCookie("SESSION");
 
@@ -87,6 +119,43 @@ class SwaggerIntegrationTest {
 		mvc.perform(post("/api/auth/logout").cookie(session, nextCsrf).header("X-XSRF-TOKEN", nextCsrf.getValue()))
 				.andExpect(status().isNoContent());
 		mvc.perform(get("/api/auth/me").cookie(session)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void runsSwaggerExpenseExampleAndRollsBackInvalidReplacement() throws Exception {
+		var login = loginFromSwaggerPage();
+		var csrf = login.getCookie("XSRF-TOKEN");
+		var session = login.getCookie("SESSION");
+		var docs = apiDocs();
+		var card = docs.path("paths").path("/api/payment-methods")
+				.at("/post/requestBody/content/application~1json/examples/신용카드/value");
+		var createdCard = mvc.perform(post("/api/payment-methods").cookie(session, csrf)
+						.header("X-XSRF-TOKEN", csrf.getValue()).contentType(MediaType.APPLICATION_JSON)
+						.content(mapper.writeValueAsBytes(card)))
+				.andExpect(status().isCreated()).andReturn().getResponse();
+		var categories = mvc.perform(get("/api/categories").cookie(session))
+				.andExpect(status().isOk()).andReturn().getResponse();
+		var body = (ObjectNode) docs.at("/components/schemas/ExpenseRequest/example");
+		body.put("paymentMethodId", mapper.readTree(createdCard.getContentAsByteArray()).path("id").asLong());
+		body.put("categoryId", mapper.readTree(categories.getContentAsByteArray()).at("/0/id").asLong());
+		var created = mvc.perform(post("/api/expenses").cookie(session, csrf)
+						.header("X-XSRF-TOKEN", csrf.getValue()).contentType(MediaType.APPLICATION_JSON)
+						.content(mapper.writeValueAsBytes(body)))
+				.andExpect(status().isCreated()).andExpect(jsonPath("$.cardPayments[0].amount").value(400000))
+				.andExpect(jsonPath("$.cardPayments[0].dueDate").value("2027-01-14"))
+				.andReturn().getResponse();
+		var original = mapper.readTree(created.getContentAsByteArray());
+		String path = "/api/expenses/" + original.path("id").asLong();
+		body.put("amount", 300000).putArray("personIds").add(Long.MAX_VALUE);
+		mvc.perform(put(path).cookie(session, csrf).header("X-XSRF-TOKEN", csrf.getValue())
+						.contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsBytes(body)))
+				.andExpect(status().isNotFound());
+		var unchanged = mvc.perform(get(path).cookie(session)).andExpect(status().isOk()).andReturn().getResponse();
+		assertThat(mapper.readTree(unchanged.getContentAsByteArray())).isEqualTo(original);
+		mvc.perform(delete(path).cookie(session, csrf).header("X-XSRF-TOKEN", csrf.getValue()))
+				.andExpect(status().isNoContent());
+		mvc.perform(post("/api/auth/logout").cookie(session, csrf).header("X-XSRF-TOKEN", csrf.getValue()))
+				.andExpect(status().isNoContent());
 	}
 
 	private JsonNode apiDocs() throws Exception {

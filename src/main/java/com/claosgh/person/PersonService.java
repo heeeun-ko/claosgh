@@ -24,6 +24,17 @@ public class PersonService {
 		return persons.findSettings(userId, includeInactive).stream().map(PersonResponse::from).toList();
 	}
 
+	public List<Person> requireForExpense(long userId, List<Long> ids) {
+		if (ids.isEmpty()) {
+			return List.of();
+		}
+		var selected = persons.findByUser_IdAndIdInOrderById(userId, ids);
+		if (selected.size() != ids.size()) {
+			throw new BusinessException(ErrorCode.NOT_FOUND);
+		}
+		return selected;
+	}
+
 	public PersonResponse create(long userId, PersonRequest request) {
 		var person = new Person(users.requireUser(userId), request.name().strip());
 		return PersonResponse.from(persons.save(person));

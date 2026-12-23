@@ -40,6 +40,11 @@ public class CategoryService {
 				.map(CategoryResponse::from).toList();
 	}
 
+	public Category requireForExpense(long userId, long id) {
+		return categories.findForExpenseByIdAndUser_Id(id, userId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+	}
+
 	public CategoryResponse create(long userId, CategoryRequest request) {
 		request.requireExpenseType();
 		// 같은 사용자의 동시 등록도 마지막 순서를 차례로 읽도록 한다.

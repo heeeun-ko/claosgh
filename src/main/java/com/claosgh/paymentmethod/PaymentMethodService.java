@@ -26,6 +26,11 @@ public class PaymentMethodService {
 				.map(PaymentMethodResponse::from).toList();
 	}
 
+	public PaymentMethod requireForExpense(long userId, long id) {
+		return paymentMethods.findForExpenseByIdAndUser_Id(id, userId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+	}
+
 	public PaymentMethodResponse create(long userId, PaymentMethodRequest request) {
 		var method = new PaymentMethod(users.requireUser(userId), request.name().strip(), request.type(),
 				request.cycle(), request.performanceTarget(), request.performanceBenefit(), request.fee());

@@ -14,6 +14,9 @@ public interface PaymentMethodRepository extends Repository<PaymentMethod, Long>
 
 	Optional<PaymentMethod> findByIdAndUser_Id(Long id, Long userId);
 
+	@Lock(LockModeType.PESSIMISTIC_READ)
+	Optional<PaymentMethod> findForExpenseByIdAndUser_Id(long id, long userId);
+
 	@Query("""
 			select m from PaymentMethod m
 			where m.user.id = :userId and (:includeInactive = true or m.active = true)

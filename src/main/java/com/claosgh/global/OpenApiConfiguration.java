@@ -49,14 +49,15 @@ public class OpenApiConfiguration {
 		var info = new Info().title("Claosgh 가계부 API").version("1단계")
 				.description("""
 						**인증 → 로그인**에서 예시를 초기 계정의 이메일과 비밀번호로 바꾸고 **Execute**를 누르세요.
-						204가 나오면 **내 정보 조회**와 설정 API를 실행할 수 있습니다.
+						204가 나오면 설정에서 카테고리와 결제수단 ID를 확인한 후 **지출**과 **카드값** API를 실행할 수 있습니다.
 
 						브라우저가 세션 쿠키를 유지하고 Swagger UI가 CSRF 헤더를 자동으로 보냅니다.
 						로그아웃 후 다시 로그인할 때는 페이지를 새로고침하세요.
 						""");
 		return new OpenAPI().info(info).tags(List.of(
 				new Tag().name("인증"), new Tag().name("카테고리"),
-				new Tag().name("결제수단"), new Tag().name("사람")));
+				new Tag().name("결제수단"), new Tag().name("사람"),
+				new Tag().name("지출"), new Tag().name("카드값")));
 	}
 
 	@Bean
@@ -77,7 +78,7 @@ public class OpenApiConfiguration {
 				if (operation.getRequestBody() != null || (operation.getParameters() != null && !operation.getParameters().isEmpty())) {
 					addError(operation, ErrorCode.VALIDATION_FAILED);
 				}
-				if (path.contains("{id}")) {
+				if (path.contains("{id}") || (path.equals("/api/expenses") && method == PathItem.HttpMethod.POST)) {
 					addError(operation, ErrorCode.NOT_FOUND);
 				}
 				if (path.startsWith("/api/categories") && (method == PathItem.HttpMethod.POST || method == PathItem.HttpMethod.PUT)) {
