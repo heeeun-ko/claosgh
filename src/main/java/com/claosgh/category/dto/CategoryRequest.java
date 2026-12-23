@@ -1,5 +1,6 @@
-package com.claosgh.category;
+package com.claosgh.category.dto;
 
+import com.claosgh.category.CategoryType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -18,7 +19,7 @@ public record CategoryRequest(
 		@Schema(description = "등록 시 생략하면 맨 뒤에 추가합니다. 수정 시 필수입니다.", example = "10")
 		Integer sortOrder) {
 
-	void requireExpenseType() {
+	public void requireExpenseType() {
 		requireField(type == null || type == CategoryType.EXPENSE, "type", "지출 카테고리만 설정할 수 있습니다.");
 	}
 }

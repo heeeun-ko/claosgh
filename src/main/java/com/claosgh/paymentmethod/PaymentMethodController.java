@@ -2,8 +2,10 @@ package com.claosgh.paymentmethod;
 
 import java.util.List;
 
-import com.claosgh.global.ActiveRequest;
+import com.claosgh.global.dto.ActiveRequest;
 import com.claosgh.global.security.LoginUser;
+import com.claosgh.paymentmethod.dto.PaymentMethodRequest;
+import com.claosgh.paymentmethod.dto.PaymentMethodResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;

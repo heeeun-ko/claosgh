@@ -3,7 +3,7 @@ package com.claosgh;
 import java.time.LocalDate;
 import java.util.Map;
 
-import com.claosgh.auth.LoginRequest;
+import com.claosgh.auth.dto.LoginRequest;
 import com.claosgh.cardpayment.CardPayment;
 import com.claosgh.category.Category;
 import com.claosgh.category.CategoryType;

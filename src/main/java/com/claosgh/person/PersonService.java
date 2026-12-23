@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.claosgh.global.error.BusinessException;
 import com.claosgh.global.error.ErrorCode;
+import com.claosgh.person.dto.PersonRequest;
+import com.claosgh.person.dto.PersonResponse;
 import com.claosgh.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

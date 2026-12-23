@@ -2,6 +2,8 @@ package com.claosgh.category;
 
 import java.util.List;
 
+import com.claosgh.category.dto.CategoryRequest;
+import com.claosgh.category.dto.CategoryResponse;
 import com.claosgh.global.error.BusinessException;
 import com.claosgh.global.error.ErrorCode;
 import com.claosgh.user.User;

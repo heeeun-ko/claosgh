@@ -1,5 +1,7 @@
 package com.claosgh.auth;
 
+import com.claosgh.auth.dto.LoginRequest;
+import com.claosgh.auth.dto.UserResponse;
 import com.claosgh.global.error.BusinessException;
 import com.claosgh.global.error.ErrorCode;
 import com.claosgh.user.UserService;

@@ -1,4 +1,4 @@
-package com.claosgh.auth;
+package com.claosgh.auth.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;

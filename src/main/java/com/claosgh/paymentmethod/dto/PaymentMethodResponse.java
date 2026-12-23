@@ -1,5 +1,9 @@
-package com.claosgh.paymentmethod;
+package com.claosgh.paymentmethod.dto;
 
+import com.claosgh.paymentmethod.AnnualFee;
+import com.claosgh.paymentmethod.PaymentCycle;
+import com.claosgh.paymentmethod.PaymentMethod;
+import com.claosgh.paymentmethod.PaymentMethodType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(example = """
@@ -20,7 +24,7 @@ public record PaymentMethodResponse(
 		Integer annualFeeDay,
 		boolean active) {
 
-	static PaymentMethodResponse from(PaymentMethod method) {
+	public static PaymentMethodResponse from(PaymentMethod method) {
 		PaymentCycle cycle = method.getPaymentCycle();
 		AnnualFee fee = method.getAnnualFee();
 		return new PaymentMethodResponse(

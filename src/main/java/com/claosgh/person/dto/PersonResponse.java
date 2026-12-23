@@ -1,5 +1,6 @@
-package com.claosgh.person;
+package com.claosgh.person.dto;
 
+import com.claosgh.person.Person;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(example = """
@@ -7,7 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 		""")
 public record PersonResponse(long id, String name, boolean active) {
 
-	static PersonResponse from(Person person) {
+	public static PersonResponse from(Person person) {
 		return new PersonResponse(person.getId(), person.getName(), person.isActive());
 	}
 }

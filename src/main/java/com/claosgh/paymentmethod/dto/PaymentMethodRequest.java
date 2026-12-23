@@ -1,5 +1,8 @@
-package com.claosgh.paymentmethod;
+package com.claosgh.paymentmethod.dto;
 
+import com.claosgh.paymentmethod.AnnualFee;
+import com.claosgh.paymentmethod.PaymentCycle;
+import com.claosgh.paymentmethod.PaymentMethodType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -26,16 +29,16 @@ public record PaymentMethodRequest(
 		@Schema(description = "연회비 청구 일", minimum = "1", maximum = "31")
 		Integer annualFeeDay) {
 
-	static final String CREDIT_EXAMPLE = """
+	public static final String CREDIT_EXAMPLE = """
 			{"name":"예시 신용카드","type":"CREDIT","closingDay":31,"paymentDay":14,"paymentMonthOffset":1,
 			 "performanceTarget":200000,"performanceBenefit":"커피 10% 할인","annualFee":15000,"annualFeeMonth":3,"annualFeeDay":10}
 			""";
 
-	PaymentCycle cycle() {
+	public PaymentCycle cycle() {
 		return PaymentCycle.fromNullable(closingDay, paymentDay, paymentMonthOffset);
 	}
 
-	AnnualFee fee() {
+	public AnnualFee fee() {
 		return AnnualFee.fromNullable(annualFee, annualFeeMonth, annualFeeDay);
 	}
 }

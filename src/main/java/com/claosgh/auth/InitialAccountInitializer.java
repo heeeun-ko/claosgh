@@ -2,6 +2,7 @@ package com.claosgh.auth;
 
 import java.util.List;
 
+import com.claosgh.auth.dto.LoginRequest;
 import com.claosgh.category.CategoryService;
 import com.claosgh.paymentmethod.PaymentMethodService;
 import com.claosgh.user.User;

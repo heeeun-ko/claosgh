@@ -1,5 +1,7 @@
-package com.claosgh.category;
+package com.claosgh.category.dto;
 
+import com.claosgh.category.Category;
+import com.claosgh.category.CategoryType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(example = """
@@ -8,7 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record CategoryResponse(
 		long id, CategoryType type, String name, String color, int sortOrder, boolean active) {
 
-	static CategoryResponse from(Category category) {
+	public static CategoryResponse from(Category category) {
 		return new CategoryResponse(category.getId(), category.getType(), category.getName(),
 				category.getColor(), category.getSortOrder(), category.isActive());
 	}

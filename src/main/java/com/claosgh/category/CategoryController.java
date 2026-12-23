@@ -2,7 +2,9 @@ package com.claosgh.category;
 
 import java.util.List;
 
-import com.claosgh.global.ActiveRequest;
+import com.claosgh.category.dto.CategoryRequest;
+import com.claosgh.category.dto.CategoryResponse;
+import com.claosgh.global.dto.ActiveRequest;
 import com.claosgh.global.security.LoginUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

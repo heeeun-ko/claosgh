@@ -2,7 +2,7 @@ package com.claosgh;
 
 import java.nio.charset.StandardCharsets;
 
-import com.claosgh.auth.LoginRequest;
+import com.claosgh.auth.dto.LoginRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

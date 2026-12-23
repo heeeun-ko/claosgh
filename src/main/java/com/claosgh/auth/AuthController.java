@@ -1,9 +1,11 @@
 package com.claosgh.auth;
 
+import com.claosgh.auth.dto.CsrfResponse;
+import com.claosgh.auth.dto.LoginRequest;
+import com.claosgh.auth.dto.UserResponse;
 import com.claosgh.global.security.LoginUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -44,11 +46,5 @@ public class AuthController {
 	@GetMapping("/me")
 	UserResponse me(@AuthenticationPrincipal LoginUser user) {
 		return authService.me(user.getUserId());
-	}
-
-	@Schema(example = """
-			{"headerName":"X-XSRF-TOKEN","token":"example-csrf-token"}
-			""")
-	record CsrfResponse(String headerName, String token) {
 	}
 }
