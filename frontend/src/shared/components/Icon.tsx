@@ -1,6 +1,8 @@
 import type { IconProps } from './types'
 
 const icons = {
+  check: <path d="m5 12 4 4 10-10" strokeWidth="2.5" />,
+  trash: <path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7" />,
   grip: <path strokeWidth="3.2" d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" />,
   up: <path d="m6 15 6-6 6 6" />,
   down: <path d="m6 9 6 6 6-6" />,
@@ -61,6 +63,7 @@ const icons = {
     </>
   ),
   plus: <path d="M12 4v16M4 12h16" />,
+  minus: <path d="M5 12h14" />,
   card: (
     <>
       <rect x="2" y="4.5" width="20" height="15" rx="3" />
