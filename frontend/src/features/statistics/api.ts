@@ -10,6 +10,9 @@ export function periodExpensesQuery(fromMonth: string, toMonth: string) {
     networkMode: 'always',
     retry: false,
     queryKey: ['expenses', 'list', { from, to }],
-    queryFn: ({ signal }) => api<Expense[]>(`/api/expenses?from=${from}&to=${to}`, { signal }),
+    queryFn: async ({ signal }) => ({
+      month: toMonth,
+      expenses: await api<Expense[]>(`/api/expenses?from=${from}&to=${to}`, { signal }),
+    }),
   })
 }

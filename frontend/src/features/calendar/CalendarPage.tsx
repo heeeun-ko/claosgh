@@ -38,7 +38,9 @@ export function CalendarPage() {
       <header className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold" aria-live="polite">{formatMonth(month)}</h1>
         <div className="calendar-move flex items-center">
-          <button type="button" className="calendar-today" onClick={() => select(today())}>오늘</button>
+          {month !== monthOf(today()) && (
+            <button type="button" className="calendar-today" onClick={() => select(today())}>오늘</button>
+          )}
           <button type="button" aria-label="이전 달" onClick={() => moveMonth(-1)}><Icon name="left" /></button>
           <button type="button" aria-label="다음 달" onClick={() => moveMonth(1)}><Icon name="right" /></button>
         </div>

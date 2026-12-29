@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 import { Icon } from '../../shared/components/Icon'
 import { RequestError } from '../../shared/components/RequestError'
@@ -22,11 +22,16 @@ export function StatisticsPage() {
   const [params, setParams] = useSearchParams()
   const param = params.get('month')
   const month = param && isDate(`${param}-01`) ? param : monthOf(today())
-  const months = [-5, -4, -3, -2, -1, 0].map((offset) => shiftMonth(month, offset))
-  const list = useQuery(periodExpensesQuery(months[0], month))
-  const totals = monthTotals(list.data ?? [], months)
+  // 다음 달을 불러오는 동안 이전 내용을 두어 화면이 접혔다 펴지지 않게 한다. 표시 월은 받은 자료를 따른다.
+  const list = useQuery({
+    ...periodExpensesQuery(shiftMonth(month, -5), month),
+    placeholderData: keepPreviousData,
+  })
+  const { month: shown, expenses: loaded } = list.data ?? { month, expenses: [] }
+  const months = [-5, -4, -3, -2, -1, 0].map((offset) => shiftMonth(shown, offset))
+  const totals = monthTotals(loaded, months)
   const [previous, current] = totals.slice(-2)
-  const expenses = inMonth(list.data ?? [], month)
+  const expenses = inMonth(loaded, shown)
 
   function select(value: string) {
     setParams({ month: value }, { replace: true })
@@ -38,13 +43,15 @@ export function StatisticsPage() {
       <header className="flex items-center justify-between gap-1">
         <h1 className="text-2xl font-bold" aria-live="polite">{formatMonth(month)}</h1>
         <div className="calendar-move flex items-center">
-          <button
-            type="button"
-            className="calendar-today whitespace-nowrap"
-            onClick={() => select(monthOf(today()))}
-          >
-            이번 달
-          </button>
+          {month !== monthOf(today()) && (
+            <button
+              type="button"
+              className="calendar-today whitespace-nowrap"
+              onClick={() => select(monthOf(today()))}
+            >
+              이번 달
+            </button>
+          )}
           <button type="button" aria-label="이전 달" onClick={() => select(shiftMonth(month, -1))}>
             <Icon name="left" />
           </button>
@@ -64,18 +71,18 @@ export function StatisticsPage() {
         <>
           <section className="stat-section">
             <h2 className="text-lg font-bold">최근 6개월</h2>
-            <TrendChart months={totals} selected={month} onSelect={select} />
+            <TrendChart months={totals} selected={shown} onSelect={select} />
           </section>
           {expenses.length > 0 ? (
             <>
               <Breakdown
-                key={`category-${month}`}
+                key={`category-${shown}`}
                 title="카테고리별"
                 groups={byCategory(expenses)}
                 total={current.total}
               />
               <Breakdown
-                key={`method-${month}`}
+                key={`method-${shown}`}
                 title="결제수단별"
                 groups={byPaymentMethod(expenses)}
                 total={current.total}

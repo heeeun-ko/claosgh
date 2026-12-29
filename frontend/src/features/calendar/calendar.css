@@ -48,6 +48,11 @@
   margin-inline: -0.375rem;
 }
 
+/* 5주인 달과 6주인 달의 높이를 같게 해 아래 상세가 움직이지 않게 한다. */
+.calendar-grid {
+  grid-template-rows: repeat(6, minmax(4.25rem, auto));
+}
+
 .calendar-weekdays {
   margin-bottom: 0.25rem;
   color: var(--muted);
