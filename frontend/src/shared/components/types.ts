@@ -8,11 +8,6 @@ export type LedgerIllustrationProps = {
   picture: 'calendar' | 'chart' | 'receipt' | 'card' | 'settings'
 }
 
-export type ComingSoonProps = LedgerIllustrationProps & {
-  title: string
-  children?: string
-}
-
 export type RequestErrorProps = {
   error: unknown
   retry?: () => void

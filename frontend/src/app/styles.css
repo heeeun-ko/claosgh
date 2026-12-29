@@ -42,12 +42,6 @@
   width: min(15rem, 65vw, 42dvh);
 }
 
-.page-description {
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.65;
-}
-
 button:enabled {
   cursor: pointer;
 }

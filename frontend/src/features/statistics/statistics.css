@@ -1,0 +1,197 @@
+.stat-page {
+  min-width: 0;
+}
+
+.stat-total {
+  margin-block: 1rem 1.25rem;
+  padding: 1rem;
+  border-radius: 1.125rem;
+  background: var(--accent-soft);
+}
+
+.stat-total p:first-child {
+  color: var(--accent-dark);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.stat-total strong {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: clamp(1.375rem, 6vw, 1.75rem);
+  letter-spacing: -0.04em;
+}
+
+.stat-hint {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.stat-hint:not(.flex) {
+  display: block;
+}
+
+.stat-section {
+  margin-top: 1.5rem;
+}
+
+.trend-chart {
+  margin-top: 0.75rem;
+}
+
+.trend-chart button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding-block: 0.5rem;
+  border-radius: 0.875rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.trend-value {
+  font-size: 0.75rem;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.trend-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.trend-bar {
+  width: 1.375rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--mint);
+}
+
+.trend-chart [aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.trend-chart [aria-pressed="true"] .trend-bar {
+  background: var(--accent);
+}
+
+.trend-chart button:focus-visible {
+  outline-offset: -2px;
+}
+
+.stat-list, .stat-empty {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.stat-list {
+  margin-top: 0.75rem;
+  padding-inline: 0.875rem;
+  font-size: 0.9375rem;
+}
+
+.stat-list > li + li, .stat-expenses li + li {
+  border-top: 1px solid var(--line);
+}
+
+.stat-empty {
+  margin-top: 1.5rem;
+  padding: 1.75rem 0.75rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.stat-list summary, .stat-expenses a {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 4rem;
+  padding-block: 0.75rem;
+}
+
+.stat-list summary {
+  cursor: pointer;
+}
+
+.stat-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.stat-list summary > svg, .stat-expenses svg {
+  flex: none;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+.stat-list [open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+.stat-dot, .stat-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.stat-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-inline: 0.25rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.stat-icon {
+  color: var(--accent-dark);
+  font-size: 1.25rem;
+}
+
+.stat-amount {
+  flex: none;
+  max-width: 60%;
+  text-align: right;
+}
+
+.stat-track {
+  display: block;
+  height: 0.5rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--canvas);
+}
+
+.stat-track span {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.stat-expenses {
+  margin-bottom: 0.875rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.875rem;
+  background: var(--canvas);
+}
+
+.stat-list summary:focus-visible, .stat-expenses a:focus-visible {
+  outline: 3px solid var(--accent-dark);
+  outline-offset: 3px;
+  border-radius: 0.875rem;
+}
+
+@media (hover: hover) {
+  .trend-chart button:hover { background: var(--accent-soft); }
+  .stat-list summary:hover, .stat-expenses a:hover, .stat-expenses a:hover > svg { color: var(--accent-dark); }
+}
