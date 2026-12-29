@@ -5,9 +5,9 @@ import { ApiError, refreshCsrf } from '../../shared/api/client'
 import { LedgerIllustration } from '../../shared/components/LedgerIllustration'
 import { RequestError } from '../../shared/components/RequestError'
 import { login } from './api'
+import './login.css'
 import { LoginField } from './LoginField'
 import type { Credentials, LoginPhase } from './types'
-import './login.css'
 
 export function LoginPage() {
   const [phase, setPhase] = useState<LoginPhase>('idle')
@@ -61,12 +61,12 @@ export function LoginPage() {
 
   return (
     <main className="login-page grid min-h-dvh place-items-center">
-      <title>로그인 | 클라오스</title>
+      <title>로그인 | CLAOSGH</title>
       <div className="login-panel w-full">
         <div className="login-heading flex flex-col items-center">
           <LedgerIllustration picture="calendar" />
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight">
-            클라오스<span className="sr-only"> 로그인</span>
+            CLAOSGH<span className="sr-only"> 로그인</span>
           </h1>
         </div>
         <form onSubmit={handleSubmit} onInput={() => setError(null)} noValidate>

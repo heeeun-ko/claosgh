@@ -1,6 +1,37 @@
 import type { IconProps } from './types'
 
 const icons = {
+  grip: <path strokeWidth="3.2" d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" />,
+  up: <path d="m6 15 6-6 6 6" />,
+  down: <path d="m6 9 6 6 6-6" />,
+  cash: (
+    <>
+      <rect x="2" y="5" width="20" height="14" rx="3" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M5.5 12h.1m12.8 0h.1" />
+    </>
+  ),
+  transfer: <path d="M3 8h18l-5-5M21 16H3l5 5" />,
+  person: (
+    <>
+      <circle cx="12" cy="7.5" r="4" />
+      <path d="M4.5 21v-1.5a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21" />
+    </>
+  ),
+  edit: <path d="m15 5 4 4M4 20l4.5-.9L21 6.6a1.8 1.8 0 0 0 0-2.5l-1.2-1.2a1.8 1.8 0 0 0-2.5 0L4.9 15.4Z" />,
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  eyeOff: (
+    <>
+      <path d="M3 3l18 18M6.4 6.4A16 16 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.6-1.6M10 5.2a10 10 0 0 1 2-.2c6.5 0 10 7 10 7a16 16 0 0 1-2.2 3.2" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+    </>
+  ),
+  close: <path d="M5 5l14 14M19 5 5 19" />,
   email: (
     <>
       <rect x="2.5" y="4.5" width="19" height="15" rx="3" />

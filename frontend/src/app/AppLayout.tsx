@@ -17,7 +17,7 @@ export function AppLayout() {
           <rect x="16" y="13.25" width="10" height="5.5" rx="2.75" fill="var(--surface)" />
           <circle cx="19" cy="16" r="1.2" fill="var(--accent)" />
         </svg>
-        <span className="text-xl font-extrabold tracking-tight">클라오스</span>
+        <span className="text-xl font-extrabold tracking-tight">CLAOSGH</span>
       </header>
       <main className="flex flex-1 flex-col">
         <Outlet />

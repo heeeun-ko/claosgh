@@ -1,0 +1,446 @@
+.settings-primary {
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.875rem;
+  background: var(--accent-dark);
+  color: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.settings-primary svg {
+  font-size: 1.125rem;
+}
+
+.settings-tabs {
+  background: var(--canvas);
+  border-radius: 1rem;
+}
+
+.settings-tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.settings-tabs [aria-current] {
+  background: var(--surface);
+  color: var(--accent-dark);
+  box-shadow: 0 1px 4px var(--line);
+  font-weight: 700;
+}
+
+.settings-group {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.settings-group span, .hidden-settings summary span {
+  margin-left: 0.25rem;
+  color: var(--accent-dark);
+}
+
+.hidden-settings {
+  margin-top: 1rem;
+}
+
+.hidden-settings summary {
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding-inline: 1rem;
+  border-radius: 1rem;
+  background: var(--canvas);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hidden-settings summary::-webkit-details-marker {
+  display: none;
+}
+
+.hidden-settings summary:focus-visible {
+  outline: 3px solid var(--accent-dark);
+  outline-offset: 3px;
+}
+
+.hidden-settings summary svg {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+
+.hidden-settings[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.hidden-settings .settings-list {
+  margin-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hidden-settings summary svg {
+    transition: transform 180ms ease;
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    .hidden-settings::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      block-size: 0;
+      transition: block-size 180ms ease, content-visibility 180ms allow-discrete;
+    }
+
+    .hidden-settings[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+.settings-empty, .settings-list {
+  border: 1px solid var(--line);
+  border-radius: 1.125rem;
+}
+
+.settings-empty {
+  padding: 3.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.settings-list {
+  padding-inline: 0.875rem;
+}
+
+.settings-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.order-hint {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.settings-list.sortable {
+  padding-inline: 0.375rem 0.625rem;
+}
+
+.sortable .setting-icon:has(.category-dot) {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: transparent;
+}
+
+.order-handle, .order-arrows button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 0.75rem;
+  color: var(--muted);
+  font-size: 1.375rem;
+}
+
+.order-handle:enabled {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  scroll-margin-block: 1rem 7rem;
+}
+
+.order-arrows, .order-handle[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-radius: 0.75rem;
+}
+
+.order-handle[aria-expanded="true"], .order-arrows button:enabled {
+  color: var(--accent-dark);
+}
+
+.order-handle:active {
+  cursor: grabbing;
+}
+
+.sortable li[data-dragging] {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: var(--button-shadow);
+  border-radius: 0.875rem;
+  outline: 2px solid var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sortable:has([data-dragging]) li:not([data-dragging]) {
+    transition: transform 140ms ease-out;
+  }
+}
+
+.setting-row {
+  min-height: 4.5rem;
+  padding-block: 0.875rem;
+  padding-inline-end: 0.375rem;
+}
+
+.setting-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.875rem;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 1.375rem;
+}
+
+.setting-icon:has(.category-dot) {
+  background: var(--canvas);
+}
+
+.category-dot {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line);
+}
+
+.setting-row > svg {
+  flex: none;
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+
+.setting-detail, .setting-hint, .fixed-type, .setting-error {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.84375rem;
+  line-height: 1.55;
+  font-weight: 400;
+}
+
+.setting-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  font-size: 1.25rem;
+  border-radius: 0.75rem;
+}
+
+.hidden-settings .setting-toggle {
+  color: var(--accent-dark);
+}
+
+@media (hover: hover) {
+  .setting-toggle:hover { color: var(--accent-dark); background: var(--accent-soft); }
+  .setting-row:hover, .setting-row:hover > svg { color: var(--accent-dark); }
+}
+
+html:has(.setting-dialog[open]) {
+  overflow: hidden;
+}
+
+.setting-dialog {
+  width: min(100%, 30rem);
+  max-width: 100%;
+  max-height: none;
+  margin: auto auto 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.setting-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.setting-dialog form {
+  display: flex;
+  flex-direction: column;
+  max-height: 94dvh;
+}
+
+.setting-dialog header {
+  padding: 0.75rem 1rem 0.75rem 1.375rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.setting-dialog header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.5rem;
+}
+
+.setting-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.setting-body {
+  display: grid;
+  gap: 1.375rem;
+  padding: 1.375rem;
+  min-width: 0;
+}
+
+.settings-field, .settings-block, .payment-type {
+  min-width: 0;
+}
+
+.settings-field > label, .setting-dialog legend {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.setting-input, .payment-type label {
+  width: 100%;
+  min-height: 3rem;
+  background: var(--surface);
+  border: 1px solid var(--input-line);
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  padding-inline: 0.75rem;
+}
+
+.setting-input input:not([type="color"]) {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  min-height: 44px;
+  outline: 0;
+}
+
+.setting-input input[type="color"] {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+
+textarea.setting-input {
+  vertical-align: top;
+  padding-block: 0.75rem;
+  resize: vertical;
+}
+
+.setting-input span, .setting-input::placeholder, .setting-input input::placeholder,
+.settings-block legend span {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.settings-field[data-invalid] .setting-input, .payment-type[data-invalid] label {
+  border-color: var(--danger);
+}
+
+.setting-error {
+  color: var(--danger);
+}
+
+.setting-input:focus-within, .payment-type label:focus-within {
+  outline: 3px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.payment-type label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  accent-color: var(--accent-dark);
+}
+
+.payment-type label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.settings-block {
+  display: grid;
+  gap: 0.875rem;
+  padding-top: 0.25rem;
+}
+
+.settings-block legend {
+  float: left;
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.settings-block > .setting-hint {
+  margin-top: -0.5rem;
+}
+
+.cycle-fields {
+  grid-template-columns: 1fr minmax(7rem, 1.3fr) 1fr;
+}
+
+.cycle-fields .settings-field {
+  display: contents;
+}
+
+.cycle-fields label {
+  grid-row: 1;
+  margin-bottom: 0;
+}
+
+.cycle-fields .setting-input {
+  grid-row: 2;
+}
+
+.cycle-fields .setting-error {
+  grid-column: 1 / -1;
+}
+
+.cycle-example {
+  padding: 0.875rem;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  font-size: 0.84375rem;
+  border-radius: 0.875rem;
+  line-height: 1.65;
+}
+
+.setting-dialog footer {
+  padding: 1rem 1.375rem calc(1.25rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+.setting-dialog .request-error {
+  margin: 0 0 0.75rem;
+}
+
+.setting-dialog .settings-primary {
+  min-height: 3.25rem;
+  font-size: 1rem;
+}
+
+@media (min-width: 36rem) {
+  .setting-dialog {
+    margin: auto;
+    border-radius: 1.5rem;
+  }
+  .setting-dialog form { max-height: 90dvh; }
+}

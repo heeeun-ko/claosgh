@@ -22,7 +22,7 @@ export function SessionGuard() {
 
   return (
     <main className="app-shell mx-auto grid min-h-dvh place-items-center px-6 text-center">
-      <title>로그인 확인 | 클라오스</title>
+      <title>로그인 확인 | CLAOSGH</title>
       {session.isError ? (
         <RequestError error={session.error} retry={() => session.refetch()} />
       ) : (
