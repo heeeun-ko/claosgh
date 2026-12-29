@@ -6,6 +6,10 @@ const icons = {
   grip: <path strokeWidth="3.2" d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" />,
   up: <path d="m6 15 6-6 6 6" />,
   down: <path d="m6 9 6 6 6-6" />,
+  left: <path d="m15 6-6 6 6 6" />,
+  right: <path d="m9 6 6 6-6 6" />,
+  receipt: <path d="M5 2.5v19l2.5-1.8 2.2 1.8 2.3-1.8 2.3 1.8 2.2-1.8 2.5 1.8v-19ZM9 8h6m-6 4.5h6" />,
+  cake: <path d="M4 21v-8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8M2.5 21h19M4 15.5c2.7 2 5.3 2 8 0 2.7 2 5.3 2 8 0M12 11V7m0-4v.5" />,
   cash: (
     <>
       <rect x="2" y="5" width="20" height="14" rx="3" />

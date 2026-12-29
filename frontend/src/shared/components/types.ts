@@ -1,7 +1,7 @@
 export type IconProps = {
   name: 'calendar' | 'chart' | 'plus' | 'card' | 'settings' | 'email' | 'lock' | 'logout'
     | 'cash' | 'transfer' | 'person' | 'edit' | 'eye' | 'eyeOff' | 'close' | 'grip' | 'up' | 'down'
-    | 'check' | 'trash' | 'minus'
+    | 'check' | 'trash' | 'minus' | 'left' | 'right' | 'receipt' | 'cake'
 }
 
 export type LedgerIllustrationProps = {
