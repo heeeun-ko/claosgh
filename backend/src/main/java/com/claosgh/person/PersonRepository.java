@@ -20,9 +20,15 @@ public interface PersonRepository extends Repository<Person, Long> {
 	@Query("""
 			select p from Person p
 			where p.user.id = :userId and (:includeInactive = true or p.active = true)
-			order by p.id
+			order by p.sortOrder, p.id
 			""")
 	List<Person> findSettings(long userId, boolean includeInactive);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	List<Person> findAllByUser_IdOrderById(long userId);
+
+	@Query("select coalesce(max(p.sortOrder), 0) from Person p where p.user.id = :userId")
+	int maxSortOrder(long userId);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Person> findForUpdateByIdAndUser_Id(long id, long userId);

@@ -3,6 +3,7 @@ package com.claosgh.person;
 import java.util.List;
 
 import com.claosgh.global.dto.ActiveRequest;
+import com.claosgh.global.dto.OrderRequest;
 import com.claosgh.global.security.LoginUser;
 import com.claosgh.person.dto.PersonRequest;
 import com.claosgh.person.dto.PersonResponse;
@@ -32,12 +33,19 @@ public class PersonController {
 
 	private final PersonService persons;
 
-	@Operation(summary = "사람 목록 조회", description = "함께 지출한 사람을 ID 순으로 조회합니다.")
+	@Operation(summary = "사람 목록 조회", description = "함께 지출한 사람을 정렬 순서와 ID 순으로 조회합니다.")
 	@GetMapping
 	List<PersonResponse> list(@AuthenticationPrincipal LoginUser user,
 			@Parameter(description = "true이면 숨긴 항목까지 표시합니다.")
 			@RequestParam(defaultValue = "false") boolean includeInactive) {
 		return persons.list(user.getUserId(), includeInactive);
+	}
+
+	@Operation(summary = "사람 순서 변경", description = "사용 중인 사람 전체의 순서를 저장합니다. 숨긴 항목은 기존 위치를 유지합니다.")
+	@PatchMapping("/order")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void reorder(@AuthenticationPrincipal LoginUser user, @Valid @RequestBody OrderRequest request) {
+		persons.reorder(user.getUserId(), request.ids());
 	}
 
 	@Operation(summary = "사람 등록", description = "함께 지출한 사람의 이름을 등록합니다. 동명이인도 등록할 수 있습니다.")

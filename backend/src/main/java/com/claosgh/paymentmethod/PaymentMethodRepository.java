@@ -20,9 +20,15 @@ public interface PaymentMethodRepository extends Repository<PaymentMethod, Long>
 	@Query("""
 			select m from PaymentMethod m
 			where m.user.id = :userId and (:includeInactive = true or m.active = true)
-			order by m.id
+			order by m.sortOrder, m.id
 			""")
 	List<PaymentMethod> findSettings(long userId, boolean includeInactive);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	List<PaymentMethod> findAllByUser_IdOrderById(long userId);
+
+	@Query("select coalesce(max(m.sortOrder), 0) from PaymentMethod m where m.user.id = :userId")
+	int maxSortOrder(long userId);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<PaymentMethod> findForUpdateByIdAndUser_Id(long id, long userId);

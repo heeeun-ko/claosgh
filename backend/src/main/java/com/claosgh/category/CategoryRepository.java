@@ -24,6 +24,9 @@ public interface CategoryRepository extends Repository<Category, Long> {
 			""")
 	List<Category> findSettings(long userId, CategoryType type, boolean includeInactive);
 
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	List<Category> findAllByUser_IdAndTypeOrderById(long userId, CategoryType type);
+
 	@Query("select coalesce(max(c.sortOrder), 0) from Category c where c.user.id = :userId and c.type = :type")
 	int maxSortOrder(long userId, CategoryType type);
 

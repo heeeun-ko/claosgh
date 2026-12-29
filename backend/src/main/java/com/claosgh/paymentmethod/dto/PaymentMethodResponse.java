@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(example = """
 		{"id":3,"name":"예시 신용카드","type":"CREDIT","closingDay":31,"paymentDay":14,"paymentMonthOffset":1,
-		 "performanceTarget":200000,"performanceBenefit":"커피 10% 할인","annualFee":15000,"annualFeeMonth":3,"annualFeeDay":10,"active":true}
+		 "performanceTarget":200000,"performanceBenefit":"커피 10% 할인","annualFee":15000,"annualFeeMonth":3,"annualFeeDay":10,"sortOrder":3,"active":true}
 		""")
 public record PaymentMethodResponse(
 		long id,
@@ -22,6 +22,7 @@ public record PaymentMethodResponse(
 		Long annualFee,
 		Integer annualFeeMonth,
 		Integer annualFeeDay,
+		int sortOrder,
 		boolean active) {
 
 	public static PaymentMethodResponse from(PaymentMethod method) {
@@ -36,6 +37,6 @@ public record PaymentMethodResponse(
 				fee == null ? null : fee.amount(),
 				fee == null ? null : fee.month(),
 				fee == null ? null : fee.day(),
-				method.isActive());
+				method.getSortOrder(), method.isActive());
 	}
 }

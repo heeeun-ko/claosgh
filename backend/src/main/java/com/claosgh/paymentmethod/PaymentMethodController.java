@@ -3,6 +3,7 @@ package com.claosgh.paymentmethod;
 import java.util.List;
 
 import com.claosgh.global.dto.ActiveRequest;
+import com.claosgh.global.dto.OrderRequest;
 import com.claosgh.global.security.LoginUser;
 import com.claosgh.paymentmethod.dto.PaymentMethodRequest;
 import com.claosgh.paymentmethod.dto.PaymentMethodResponse;
@@ -35,12 +36,19 @@ public class PaymentMethodController {
 
 	private final PaymentMethodService paymentMethods;
 
-	@Operation(summary = "결제수단 목록 조회", description = "사용자에게 등록된 결제수단을 ID 순으로 조회합니다.")
+	@Operation(summary = "결제수단 목록 조회", description = "사용자에게 등록된 결제수단을 정렬 순서와 ID 순으로 조회합니다.")
 	@GetMapping
 	List<PaymentMethodResponse> list(@AuthenticationPrincipal LoginUser user,
 			@Parameter(description = "true이면 숨긴 항목까지 표시합니다.")
 			@RequestParam(defaultValue = "false") boolean includeInactive) {
 		return paymentMethods.list(user.getUserId(), includeInactive);
+	}
+
+	@Operation(summary = "결제수단 순서 변경", description = "사용 중인 결제수단 전체의 순서를 저장합니다. 숨긴 항목은 기존 위치를 유지합니다.")
+	@PatchMapping("/order")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void reorder(@AuthenticationPrincipal LoginUser user, @Valid @RequestBody OrderRequest request) {
+		paymentMethods.reorder(user.getUserId(), request.ids());
 	}
 
 	@Operation(summary = "결제수단 등록", description = "종류별 예시를 선택하세요. 신용카드는 마감일, 결제일, 결제월 차이가 필수입니다. 실적 목표와 연회비는 신용·체크카드에서만 설정할 수 있습니다.",

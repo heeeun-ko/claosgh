@@ -1,6 +1,6 @@
 package com.claosgh.person;
 
-import com.claosgh.global.BaseEntity;
+import com.claosgh.global.OrderedSetting;
 import com.claosgh.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,8 +12,6 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.ColumnDefault;
-
 import static com.claosgh.global.DomainChecks.require;
 import static com.claosgh.global.DomainChecks.requiredText;
 
@@ -21,7 +19,7 @@ import static com.claosgh.global.DomainChecks.requiredText;
 @Entity
 @Table(name = "person")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Person extends BaseEntity {
+public class Person extends OrderedSetting {
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "fk_person_user"))
@@ -29,10 +27,6 @@ public class Person extends BaseEntity {
 
 	@Column(nullable = false)
 	private String name;
-
-	@ColumnDefault("true")
-	@Column(nullable = false)
-	private boolean active = true;
 
 	public Person(User user, String name) {
 		require(user != null);
@@ -44,12 +38,8 @@ public class Person extends BaseEntity {
 		this.name = requiredText(name);
 	}
 
-	public void changeActive(boolean active) {
-		this.active = active;
-	}
-
 	public void requireForNewExpense(User owner) {
 		owner.requireSameUser(user);
-		require(active);
+		require(isActive());
 	}
 }

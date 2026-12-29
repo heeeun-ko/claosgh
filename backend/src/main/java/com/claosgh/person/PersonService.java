@@ -1,7 +1,7 @@
 package com.claosgh.person;
 
 import java.util.List;
-
+import com.claosgh.global.OrderedSetting;
 import com.claosgh.global.error.BusinessException;
 import com.claosgh.global.error.ErrorCode;
 import com.claosgh.person.dto.PersonRequest;
@@ -35,8 +35,14 @@ public class PersonService {
 		return selected;
 	}
 
+	public void reorder(long userId, List<Long> ids) {
+		users.requireUserForUpdate(userId);
+		OrderedSetting.reorder(persons.findAllByUser_IdOrderById(userId), ids);
+	}
+
 	public PersonResponse create(long userId, PersonRequest request) {
-		var person = new Person(users.requireUser(userId), request.name().strip());
+		var person = new Person(users.requireUserForUpdate(userId), request.name().strip());
+		person.appendAfter(persons.maxSortOrder(userId));
 		return PersonResponse.from(persons.save(person));
 	}
 

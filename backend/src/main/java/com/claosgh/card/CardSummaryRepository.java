@@ -36,7 +36,7 @@ interface CardSummaryRepository extends Repository<PaymentMethod, Long> {
 			) d on d.methodId = m.id
 			where m.user.id = :userId and m.type in (CREDIT, DEBIT)
 			  and (m.active = true or d.methodId is not null)
-			order by m.id
+			order by m.sortOrder, m.id
 			""")
 	List<CardRow> summarize(long userId, LocalDate startDate, LocalDate nextStart, LocalDate nextEnd);
 

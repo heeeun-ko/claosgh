@@ -1,9 +1,9 @@
 package com.claosgh.category;
 
 import java.util.List;
-
 import com.claosgh.category.dto.CategoryRequest;
 import com.claosgh.category.dto.CategoryResponse;
+import com.claosgh.global.OrderedSetting;
 import com.claosgh.global.error.BusinessException;
 import com.claosgh.global.error.ErrorCode;
 import com.claosgh.user.User;
@@ -11,7 +11,6 @@ import com.claosgh.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import static com.claosgh.global.DomainChecks.requireField;
 
 @Service
@@ -43,6 +42,11 @@ public class CategoryService {
 	public Category requireForExpense(long userId, long id) {
 		return categories.findForExpenseByIdAndUser_Id(id, userId)
 				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+	}
+
+	public void reorder(long userId, List<Long> ids) {
+		users.requireUserForUpdate(userId);
+		OrderedSetting.reorder(categories.findAllByUser_IdAndTypeOrderById(userId, CategoryType.EXPENSE), ids);
 	}
 
 	public CategoryResponse create(long userId, CategoryRequest request) {

@@ -1,6 +1,9 @@
 package com.claosgh;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import com.claosgh.auth.dto.LoginRequest;
@@ -100,9 +103,89 @@ class SettingsApiIntegrationTest {
 	@ValueSource(strings = {CATEGORIES, METHODS, PERSONS})
 	void requiresLoginAndCsrf(String path) throws Exception {
 		mvc.perform(get(path)).andExpect(status().isUnauthorized());
+		mvc.perform(patch(path + "/order").cookie(session).contentType(MediaType.APPLICATION_JSON).content("{}"))
+				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("CSRF_INVALID"));
 		mvc.perform(post(path).cookie(session).contentType(MediaType.APPLICATION_JSON).content("{}"))
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.code").value("CSRF_INVALID"));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {CATEGORIES, METHODS, PERSONS})
+	void reordersOnlyActiveSettingsAndAppendsAfterTheLastSlot(String path) throws Exception {
+		if (path.equals(PERSONS)) {
+			create(path, "{\"name\":\"동행\"}");
+			create(path, "{\"name\":\"동행\"}");
+			create(path, "{\"name\":\"친구\"}");
+		} else if (path.equals(METHODS)) {
+			create(path, CREDIT);
+		}
+		var original = ids(path, true);
+		long hidden = original.get(1);
+		changeActive(path, hidden, false);
+		var requested = ids(path, false);
+		Collections.reverse(requested);
+		reorder(path, requested).andExpect(status().isNoContent());
+		entityManager.flush();
+		entityManager.clear();
+		assertThat(ids(path, false)).containsExactlyElementsOf(requested);
+		requested.add(1, hidden);
+		assertThat(ids(path, true)).containsExactlyElementsOf(requested);
+		changeActive(path, hidden, true);
+		assertThat(ids(path, false)).containsExactlyElementsOf(requested);
+		if (path.equals(METHODS)) {
+			list(path, true).andExpect(jsonPath("$[0].performanceBenefit").value("할인"))
+					.andExpect(jsonPath("$[0].annualFee").value(15000));
+		}
+		changeActive(path, requested.getLast(), false);
+		String body = path.equals(CATEGORIES) ? "{\"name\":\"운동\",\"color\":\"#123456\"}"
+				: path.equals(METHODS) ? "{\"name\":\"새 결제\",\"type\":\"CASH\"}" : "{\"name\":\"새 동행\"}";
+		write(post(path), body).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.sortOrder").value(original.size() + 1));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {CATEGORIES, METHODS, PERSONS})
+	void rejectsInvalidOrStaleOrderWithoutChangingTheList(String path) throws Exception {
+		if (path.equals(PERSONS)) {
+			create(path, "{\"name\":\"동행\"}");
+			create(path, "{\"name\":\"친구\"}");
+		}
+		var original = ids(path, true);
+		reorder(path, List.of()).andExpect(status().isBadRequest());
+		var changed = new ArrayList<>(original);
+		changed.set(0, changed.getLast());
+		reorder(path, changed).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors[0].field").value("ids"));
+		changed.set(0, Long.MAX_VALUE);
+		reorder(path, changed).andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("SETTINGS_CHANGED"));
+		reorder(path, original.subList(1, original.size())).andExpect(status().isConflict());
+		changeActive(path, original.getFirst(), false);
+		reorder(path, original.reversed()).andExpect(status().isConflict());
+		entityManager.flush();
+		entityManager.clear();
+		assertThat(ids(path, true)).containsExactlyElementsOf(original);
+	}
+
+	@Test
+	void reordersTiedExpenseCategoriesWithoutChangingIncomeOrAnotherUser() throws Exception {
+		var owner = users.findByEmail(INITIAL_EMAIL).orElseThrow();
+		var other = users.save(new User("other@example.test", "test-hash", "다른 사용자", null));
+		var income = new Category(owner, CategoryType.INCOME, "월급", "#123456", 77);
+		var foreign = new Category(other, CategoryType.EXPENSE, "친구", "#123456", 88);
+		entityManager.persist(income);
+		entityManager.persist(foreign);
+		long tied = create(CATEGORIES, "{\"name\":\"운동\",\"color\":\"#123456\",\"sortOrder\":1}");
+		var requested = ids(CATEGORIES, false);
+		Collections.swap(requested, 0, 1);
+		assertThat(requested.getFirst()).isEqualTo(tied);
+		reorder(CATEGORIES, requested).andExpect(status().isNoContent());
+		entityManager.flush();
+		entityManager.clear();
+		assertThat(ids(CATEGORIES, false)).containsExactlyElementsOf(requested);
+		assertThat(entityManager.find(Category.class, income.getId()).getSortOrder()).isEqualTo(77);
+		assertThat(entityManager.find(Category.class, foreign.getId()).getSortOrder()).isEqualTo(88);
 	}
 
 	@Test
@@ -369,6 +452,17 @@ class SettingsApiIntegrationTest {
 			request.param("includeInactive", "true");
 		}
 		return mvc.perform(request).andExpect(status().isOk());
+	}
+
+	private List<Long> ids(String path, boolean includeInactive) throws Exception {
+		var response = list(path, includeInactive).andReturn().getResponse();
+		var result = new ArrayList<Long>();
+		mapper.readTree(response.getContentAsByteArray()).forEach(item -> result.add(item.get("id").asLong()));
+		return result;
+	}
+
+	private ResultActions reorder(String path, List<Long> ids) throws Exception {
+		return write(patch(path + "/order"), mapper.writeValueAsString(Map.of("ids", ids)));
 	}
 
 	private long create(String path, String body) throws Exception {

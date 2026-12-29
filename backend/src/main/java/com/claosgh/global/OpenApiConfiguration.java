@@ -83,6 +83,9 @@ public class OpenApiConfiguration {
 				if (path.contains("{id}") || (path.equals("/api/expenses") && method == PathItem.HttpMethod.POST)) {
 					addError(operation, ErrorCode.NOT_FOUND);
 				}
+				if (path.endsWith("/order")) {
+					addError(operation, ErrorCode.SETTINGS_CHANGED);
+				}
 				if (path.startsWith("/api/categories") && (method == PathItem.HttpMethod.POST || method == PathItem.HttpMethod.PUT)) {
 					addError(operation, ErrorCode.DUPLICATE_NAME);
 				}

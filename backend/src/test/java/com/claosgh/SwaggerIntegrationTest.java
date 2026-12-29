@@ -54,6 +54,9 @@ class SwaggerIntegrationTest {
 			assertThat(paths.path(path).at("/post/responses/201").isObject()).isTrue();
 			assertThat(paths.path(path + "/{id}").at("/put/summary").asString()).contains("수정");
 			assertThat(paths.path(path + "/{id}/active").at("/patch/summary").asString()).contains("숨기기");
+			var order = paths.path(path + "/order").path("patch");
+			assertThat(order.path("summary").asString()).contains("순서 변경");
+			assertThat(order.path("responses").propertyNames()).contains("204", "400", "401", "403", "409");
 		}
 	}
 

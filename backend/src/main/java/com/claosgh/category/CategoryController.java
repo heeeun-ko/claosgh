@@ -5,6 +5,7 @@ import java.util.List;
 import com.claosgh.category.dto.CategoryRequest;
 import com.claosgh.category.dto.CategoryResponse;
 import com.claosgh.global.dto.ActiveRequest;
+import com.claosgh.global.dto.OrderRequest;
 import com.claosgh.global.security.LoginUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -38,6 +39,13 @@ public class CategoryController {
 			@Parameter(description = "true이면 숨긴 항목까지 표시합니다.")
 			@RequestParam(defaultValue = "false") boolean includeInactive) {
 		return categories.list(user.getUserId(), includeInactive);
+	}
+
+	@Operation(summary = "카테고리 순서 변경", description = "사용 중인 카테고리 전체의 순서를 저장합니다. 숨긴 항목은 기존 위치를 유지합니다.")
+	@PatchMapping("/order")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void reorder(@AuthenticationPrincipal LoginUser user, @Valid @RequestBody OrderRequest request) {
+		categories.reorder(user.getUserId(), request.ids());
 	}
 
 	@Operation(summary = "카테고리 등록", description = "이름과 색상을 입력합니다. sortOrder를 생략하면 숨긴 항목을 포함한 마지막 순서 뒤에 추가됩니다.")

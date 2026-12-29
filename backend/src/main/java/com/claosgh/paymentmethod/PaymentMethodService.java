@@ -2,6 +2,7 @@ package com.claosgh.paymentmethod;
 
 import java.util.List;
 
+import com.claosgh.global.OrderedSetting;
 import com.claosgh.global.error.BusinessException;
 import com.claosgh.global.error.ErrorCode;
 import com.claosgh.paymentmethod.dto.PaymentMethodRequest;
@@ -31,9 +32,15 @@ public class PaymentMethodService {
 				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 	}
 
+	public void reorder(long userId, List<Long> ids) {
+		users.requireUserForUpdate(userId);
+		OrderedSetting.reorder(paymentMethods.findAllByUser_IdOrderById(userId), ids);
+	}
+
 	public PaymentMethodResponse create(long userId, PaymentMethodRequest request) {
-		var method = new PaymentMethod(users.requireUser(userId), request.name().strip(), request.type(),
+		var method = new PaymentMethod(users.requireUserForUpdate(userId), request.name().strip(), request.type(),
 				request.cycle(), request.performanceTarget(), request.performanceBenefit(), request.fee());
+		method.appendAfter(paymentMethods.maxSortOrder(userId));
 		return PaymentMethodResponse.from(paymentMethods.save(method));
 	}
 
@@ -56,7 +63,11 @@ public class PaymentMethodService {
 	}
 
 	public void createDefaults(User user) {
-		paymentMethods.save(new PaymentMethod(user, "현금", PaymentMethodType.CASH, null, null, null, null));
-		paymentMethods.save(new PaymentMethod(user, "계좌이체", PaymentMethodType.TRANSFER, null, null, null, null));
+		var cash = new PaymentMethod(user, "현금", PaymentMethodType.CASH, null, null, null, null);
+		var transfer = new PaymentMethod(user, "계좌이체", PaymentMethodType.TRANSFER, null, null, null, null);
+		cash.appendAfter(0);
+		transfer.appendAfter(cash.getSortOrder());
+		paymentMethods.save(cash);
+		paymentMethods.save(transfer);
 	}
 }

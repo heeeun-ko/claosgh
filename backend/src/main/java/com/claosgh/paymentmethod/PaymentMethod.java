@@ -1,6 +1,6 @@
 package com.claosgh.paymentmethod;
 
-import com.claosgh.global.BaseEntity;
+import com.claosgh.global.OrderedSetting;
 import com.claosgh.user.User;
 import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.Column;
@@ -16,7 +16,6 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.ColumnDefault;
 import static com.claosgh.global.DomainChecks.require;
 import static com.claosgh.global.DomainChecks.requireField;
 import static com.claosgh.global.DomainChecks.requiredText;
@@ -42,7 +41,7 @@ import static com.claosgh.global.DomainChecks.requiredText;
 				constraint = "performance_target is null or (type in ('CREDIT', 'DEBIT') and performance_target >= 0)")
 })
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class PaymentMethod extends BaseEntity {
+public class PaymentMethod extends OrderedSetting {
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "fk_payment_method_user"))
@@ -66,10 +65,6 @@ public class PaymentMethod extends BaseEntity {
 
 	@Embedded
 	private AnnualFee annualFee;
-
-	@ColumnDefault("true")
-	@Column(nullable = false)
-	private boolean active = true;
 
 	public PaymentMethod(User user, String name, PaymentMethodType type, PaymentCycle paymentCycle,
 			Long performanceTarget, String performanceBenefit, AnnualFee annualFee) {
@@ -99,16 +94,12 @@ public class PaymentMethod extends BaseEntity {
 		this.annualFee = annualFee;
 	}
 
-	public void changeActive(boolean active) {
-		this.active = active;
-	}
-
 	public boolean supportsInstallments() {
 		return type == PaymentMethodType.CREDIT;
 	}
 
 	public void requireForNewExpense(User owner) {
 		owner.requireSameUser(user);
-		require(active);
+		require(isActive());
 	}
 }
