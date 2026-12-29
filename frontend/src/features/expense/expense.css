@@ -3,10 +3,11 @@
 }
 
 .expense-heading {
+  min-height: 44px;
   margin-bottom: 1rem;
 }
 
-.expense-heading button, .expense-saved {
+.expense-heading button {
   display: flex;
   align-items: center;
   gap: 0.375rem;
@@ -234,7 +235,6 @@
 }
 
 .expense-actions .expense-primary {
-  flex: 2;
   background: var(--accent-dark);
   color: var(--surface);
 }

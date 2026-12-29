@@ -26,20 +26,13 @@ export function ExpenseForm({ expense, date, ...choices }: ExpenseFormProps) {
   }, [])
 
   useEffect(() => {
-    if (!expense && save.isSuccess) {
-      form.current?.querySelector<HTMLInputElement>('.expense-amount input')?.focus({ preventScroll: true })
-      window.scrollTo(0, 0)
-    }
-  }, [expense, save.isSuccess])
-
-  useEffect(() => {
     if (save.isError) {
       form.current?.querySelector('.expense-error, .request-error')?.scrollIntoView({ block: 'center' })
     }
   }, [save.isError])
 
   function change(patch: Partial<ExpenseDraft>) {
-    if (save.isError || save.isSuccess) save.reset()
+    if (save.isError) save.reset()
     setDraft((current) => ({ ...current, ...patch }))
   }
 
@@ -47,13 +40,7 @@ export function ExpenseForm({ expense, date, ...choices }: ExpenseFormProps) {
     event.preventDefault()
     if (save.isPending || !choices.categories.length) return
     save.mutate(draft, {
-      onSuccess: (saved) => {
-        if (expense) {
-          navigate(calendarPath(saved.usedDate), { replace: true })
-        } else {
-          setDraft(initialDraft(saved.usedDate))
-        }
-      },
+      onSuccess: (saved) => navigate(calendarPath(saved.usedDate), { replace: true }),
     })
   }
 
@@ -61,14 +48,10 @@ export function ExpenseForm({ expense, date, ...choices }: ExpenseFormProps) {
     <>
       <header className="expense-heading flex items-center justify-between">
         <h1 className="text-2xl font-bold">{expense ? '지출 수정' : '지출 입력'}</h1>
-        {expense ? (
+        {expense && (
           <button className="delete-expense" type="button" disabled={save.isPending} onClick={() => setDeleting(true)}>
             <Icon name="trash" /> 삭제
           </button>
-        ) : (
-          <span className="expense-saved" role="status">
-            {save.isSuccess && <><Icon name="check" /> 저장했어요</>}
-          </span>
         )}
       </header>
       <form ref={form} onSubmit={submit} noValidate>
