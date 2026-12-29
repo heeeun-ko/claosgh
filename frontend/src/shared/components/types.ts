@@ -1,5 +1,5 @@
 export type IconProps = {
-  name: 'calendar' | 'chart' | 'plus' | 'card' | 'settings'
+  name: 'calendar' | 'chart' | 'plus' | 'card' | 'settings' | 'email' | 'lock' | 'logout'
 }
 
 export type LedgerIllustrationProps = {
@@ -9,4 +9,9 @@ export type LedgerIllustrationProps = {
 export type ComingSoonProps = LedgerIllustrationProps & {
   title: string
   children?: string
+}
+
+export type RequestErrorProps = {
+  error: unknown
+  retry?: () => void
 }

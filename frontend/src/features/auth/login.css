@@ -1,0 +1,82 @@
+.login-page {
+  padding: calc(1.5rem + env(safe-area-inset-top)) 1.5rem
+    calc(1.5rem + env(safe-area-inset-bottom));
+  background: var(--surface);
+}
+
+.login-panel {
+  max-width: 23rem;
+}
+
+.login-heading {
+  margin-bottom: clamp(1.75rem, 5dvh, 2.75rem);
+}
+
+.login-heading .ledger-art {
+  width: min(10.5rem, 44vw, 25dvh);
+}
+
+.login-input {
+  padding-inline: 1rem;
+  color: var(--muted);
+  border: 1px solid var(--input-line);
+  border-radius: 0.875rem;
+  font-size: 1.25rem;
+}
+
+.login-input input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3.25rem;
+  color: var(--ink);
+  font-size: 1rem;
+  outline: none;
+}
+
+.login-input input::placeholder {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.login-input:has([aria-invalid="true"]) {
+  border-color: var(--danger);
+}
+
+.field-error {
+  color: var(--danger);
+}
+
+.login-input:focus-within {
+  color: var(--accent-dark);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.login-button {
+  margin-top: 1.75rem;
+  min-height: 3.5rem;
+  border-radius: 0.875rem;
+  background: var(--accent-dark);
+  color: var(--surface);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  box-shadow: var(--button-shadow);
+}
+
+.request-error + .login-button {
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 36rem) {
+  .login-page {
+    background: var(--canvas);
+  }
+
+  .login-panel {
+    max-width: 28rem;
+    padding: 2.5rem 2.5rem 3rem;
+    background: var(--surface);
+    border-radius: 1.75rem;
+    box-shadow: var(--shell-shadow);
+  }
+}

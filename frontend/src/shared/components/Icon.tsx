@@ -1,6 +1,21 @@
 import type { IconProps } from './types'
 
 const icons = {
+  email: (
+    <>
+      <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+      <path d="m3 7 7.8 5.6a2 2 0 0 0 2.4 0L21 7" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="4.5" y="10" width="15" height="11" rx="3" />
+      <path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 15v2" />
+    </>
+  ),
+  logout: (
+    <path d="M10 3.5H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h4M9 12h12m-5-5 5 5-5 5" />
+  ),
   calendar: (
     <>
       <rect x="3" y="4.5" width="18" height="17" rx="3.5" />
