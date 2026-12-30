@@ -1,15 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { ApiError, refreshCsrf } from '../../shared/api/client'
 import { LedgerIllustration } from '../../shared/components/LedgerIllustration'
 import { RequestError } from '../../shared/components/RequestError'
 import { login } from './api'
 import './login.css'
-import { LoginField } from './LoginField'
+import { AuthField } from './AuthField'
 import type { Credentials, LoginPhase } from './types'
 
 export function LoginPage() {
+  const { state } = useLocation()
   const [phase, setPhase] = useState<LoginPhase>('idle')
   const [error, setError] = useState<unknown>(null)
   const authenticated = phase === 'authenticated'
@@ -28,7 +29,7 @@ export function LoginPage() {
     gcTime: 0,
   })
 
-  if (authenticated && csrf.isSuccess) return <Navigate to="/" replace />
+  if (authenticated && csrf.isSuccess) return <Navigate to="/calendar" replace />
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -51,9 +52,8 @@ export function LoginPage() {
     }
   }
 
-  function errorsFor(name: keyof Credentials) {
-    if (!(error instanceof ApiError)) return []
-    return error.errors.filter(({ field }) => field === name).map(({ message }) => message)
+  function errorFor(name: keyof Credentials) {
+    if (error instanceof ApiError) return error.errors.find(({ field }) => field === name)?.message
   }
 
   const shouldRetry = error != null && (!(error instanceof ApiError) || error.status >= 500)
@@ -64,15 +64,20 @@ export function LoginPage() {
       <title>로그인 | CLAOSGH</title>
       <div className="login-panel w-full">
         <div className="login-heading flex flex-col items-center">
-          <LedgerIllustration picture="calendar" />
+          <Link to="/" aria-label="메인으로 돌아가기"><LedgerIllustration picture="calendar" /></Link>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight">
             CLAOSGH<span className="sr-only"> 로그인</span>
           </h1>
         </div>
+        {state?.signedUp && (
+          <p className="signup-success" role="status">회원가입이 완료됐어요. 로그인해 주세요.</p>
+        )}
         <form onSubmit={handleSubmit} onInput={() => setError(null)} noValidate>
           <fieldset className="grid gap-5" disabled={pending}>
-            <LoginField name="email" label="이메일" errors={errorsFor('email')} />
-            <LoginField name="password" label="비밀번호" errors={errorsFor('password')} />
+            <AuthField name="email" label="이메일" icon="email" type="email" autoComplete="username"
+              placeholder="이메일을 입력해 주세요" error={errorFor('email')} />
+            <AuthField name="password" label="비밀번호" icon="lock" type="password" autoComplete="current-password"
+              placeholder="비밀번호를 입력해 주세요" error={errorFor('password')} />
           </fieldset>
           {error != null && <RequestError error={error} />}
           {csrf.isError ? (
@@ -83,6 +88,7 @@ export function LoginPage() {
             </button>
           )}
         </form>
+        <p className="auth-link">처음이신가요? <Link to="/signup">회원가입</Link></p>
       </div>
     </main>
   )

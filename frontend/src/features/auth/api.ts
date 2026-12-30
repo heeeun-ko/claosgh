@@ -1,5 +1,5 @@
 import { api } from '../../shared/api/client'
-import type { Credentials, SessionUser } from './types'
+import type { Credentials, SessionUser, Signup } from './types'
 
 const sessionChannel = typeof BroadcastChannel === 'undefined'
   ? null
@@ -16,6 +16,10 @@ export function getSession(signal: AbortSignal) {
 
 export function login(credentials: Credentials) {
   return api('/api/auth/login', { method: 'POST', body: credentials })
+}
+
+export function signup(details: Signup) {
+  return api<SessionUser>('/api/auth/signup', { method: 'POST', body: details })
 }
 
 export async function logout() {

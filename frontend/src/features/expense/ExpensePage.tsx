@@ -29,7 +29,7 @@ export function ExpensePage() {
       {missing ? (
         <div className="expense-empty">
           <p role="alert">{detail.error?.message ?? '지출을 찾을 수 없어요.'}</p>
-          <Link to="/" replace>캘린더로 돌아가기</Link>
+          <Link to="/calendar" replace>캘린더로 돌아가기</Link>
         </div>
       ) : failed ? (
         <RequestError error={failed.error} retry={() => failed.refetch()} />

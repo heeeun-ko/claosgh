@@ -1,6 +1,13 @@
+import type { IconProps } from '../../shared/components/types'
+
 export type Credentials = {
   email: string
   password: string
+}
+
+export type Signup = Credentials & {
+  name: string
+  birthday: string | null
 }
 
 export type LoginPhase = 'idle' | 'submitting' | 'authenticated'
@@ -12,8 +19,12 @@ export type SessionUser = {
   birthday: string | null
 }
 
-export type LoginFieldProps = {
-  name: keyof Credentials
+export type AuthFieldProps = {
+  name: keyof Signup | 'passwordConfirm'
   label: string
-  errors: string[]
+  icon: IconProps['name']
+  type?: 'text' | 'email' | 'password' | 'date'
+  autoComplete: string
+  placeholder?: string
+  error?: string
 }

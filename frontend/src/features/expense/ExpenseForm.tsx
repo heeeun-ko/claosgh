@@ -10,7 +10,7 @@ import { initialDraft, resetsPayments } from './form'
 import type { ExpenseDraft, ExpenseFormProps } from './types'
 
 function calendarPath(date: string) {
-  return `/?date=${date}`
+  return `/calendar?date=${date}`
 }
 
 export function ExpenseForm({ expense, date, ...choices }: ExpenseFormProps) {

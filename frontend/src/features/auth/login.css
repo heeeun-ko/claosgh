@@ -67,6 +67,57 @@
   margin-top: 0.25rem;
 }
 
+.auth-link {
+  margin-top: 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.auth-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-left: 0.25rem;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.auth-optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.signup-back {
+  position: absolute;
+  left: -0.625rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.5rem;
+}
+
+.signup-panel fieldset {
+  min-width: 0;
+}
+
+.signup-panel input {
+  min-height: 3rem;
+  width: 100%;
+}
+
+.signup-success {
+  margin-bottom: 1.25rem;
+  padding: 0.875rem;
+  border-radius: 0.875rem;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
 @media (min-width: 36rem) {
   .login-page {
     background: var(--canvas);
