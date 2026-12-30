@@ -41,6 +41,12 @@ dependencies {
 	testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
+tasks.named('processTestResources') {
+	from('db/schema.sql') {
+		into 'db'
+	}
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 }

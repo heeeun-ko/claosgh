@@ -2,7 +2,6 @@ package com.claosgh.auth;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-
 import com.claosgh.PostgresTestConfiguration;
 import com.claosgh.auth.dto.LoginRequest;
 import jakarta.servlet.http.Cookie;
@@ -19,7 +18,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.ObjectMapper;
-
 import static com.claosgh.PostgresTestConfiguration.INITIAL_EMAIL;
 import static com.claosgh.PostgresTestConfiguration.INITIAL_NAME;
 import static com.claosgh.PostgresTestConfiguration.INITIAL_PASSWORD;
@@ -28,11 +26,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("test")
+@ActiveProfiles("prod")
 @Import(PostgresTestConfiguration.class)
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
 class AuthIntegrationTest {
@@ -47,6 +46,13 @@ class AuthIntegrationTest {
 	private ObjectMapper mapper;
 	@Autowired
 	private JdbcClient jdbc;
+
+	@Test
+	void recognizesHttpsForwardedByProxy() throws Exception {
+		mvc.perform(get("/api/auth/csrf").header("X-Forwarded-Proto", "https"))
+				.andExpect(status().isOk())
+				.andExpect(header().exists("Strict-Transport-Security"));
+	}
 
 	@Test
 	void anonymousRequestsHaveNoSessionAndSeeOnlyPublicEndpoints() throws Exception {
@@ -185,6 +191,7 @@ class AuthIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.headerName").value(CSRF_HEADER))
 				.andExpect(cookie().exists(CSRF_COOKIE))
+				.andExpect(cookie().secure(CSRF_COOKIE, true))
 				.andExpect(cookie().httpOnly(CSRF_COOKIE, false))
 				.andExpect(cookie().sameSite(CSRF_COOKIE, "Lax"))
 				.andExpect(cookie().doesNotExist(SESSION))
@@ -206,6 +213,7 @@ class AuthIntegrationTest {
 				.andExpect(status().isNoContent())
 				.andExpect(content().string(""))
 				.andExpect(cookie().exists(SESSION))
+				.andExpect(cookie().secure(SESSION, true))
 				.andExpect(cookie().httpOnly(SESSION, true))
 				.andExpect(cookie().sameSite(SESSION, "Lax"))
 				.andExpect(cookie().exists(CSRF_COOKIE))
