@@ -18,9 +18,11 @@ public interface UserRepository extends Repository<User, Long> {
 
 	Optional<User> findByEmail(String email);
 
+	boolean existsByEmailIgnoreCase(String email);
+
 	long count();
 
 	@Modifying
 	@Query(value = "lock table users in share row exclusive mode", nativeQuery = true)
-	void lockForInitialization();
+	void lockForAccountCreation();
 }

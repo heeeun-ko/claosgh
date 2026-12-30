@@ -3,8 +3,6 @@ package com.claosgh.auth;
 import java.util.List;
 
 import com.claosgh.auth.dto.LoginRequest;
-import com.claosgh.category.CategoryService;
-import com.claosgh.paymentmethod.PaymentMethodService;
 import com.claosgh.user.User;
 import com.claosgh.user.UserService;
 import jakarta.validation.Validator;
@@ -29,16 +27,12 @@ public class InitialAccountInitializer implements ApplicationRunner {
 	private final Validator validator;
 	private final PasswordEncoder passwordEncoder;
 	private final UserService users;
-	private final CategoryService categories;
-	private final PaymentMethodService paymentMethods;
+	private final AccountDefaults defaults;
 
 	@Override
 	@Transactional
 	public void run(ApplicationArguments args) {
-		users.createFirstUser(this::initialUser).ifPresent(user -> {
-			categories.createDefaults(user);
-			paymentMethods.createDefaults(user);
-		});
+		users.createFirstUser(this::initialUser).ifPresent(defaults::createFor);
 	}
 
 	private User initialUser() {

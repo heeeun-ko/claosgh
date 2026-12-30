@@ -48,7 +48,8 @@ public class OpenApiConfiguration {
 	OpenAPI claosghApi() {
 		var info = new Info().title("Claosgh 가계부 API").version("1단계")
 				.description("""
-						**인증 → 로그인**에서 예시를 초기 계정의 이메일과 비밀번호로 바꾸고 **Execute**를 누르세요.
+						**인증 → 회원가입**에서 이메일, 비밀번호, 이름으로 계정을 만들 수 있습니다.
+						**인증 → 로그인**에서 예시를 본인 계정의 이메일과 비밀번호로 바꾸고 **Execute**를 누르세요.
 						204가 나오면 설정에서 카테고리와 결제수단 ID를 확인하고 **지출**을 등록하세요.
 						**캘린더**와 **카드 탭**에서 사용 월별 지출과 실적을, **카드값**에서 결제 예정 월별 회차를 확인할 수 있습니다.
 
@@ -71,7 +72,9 @@ public class OpenApiConfiguration {
 					.responses(new ApiResponses().addApiResponse("204", new ApiResponse().description("로그아웃 성공")));
 			api.path("/api/auth/logout", new PathItem().post(logout));
 			api.getPaths().forEach((path, item) -> item.readOperationsMap().forEach((method, operation) -> {
-				if (!path.equals("/api/auth/csrf")) {
+				if (path.equals("/api/auth/signup")) {
+					addError(operation, ErrorCode.DUPLICATE_EMAIL);
+				} else if (!path.equals("/api/auth/csrf")) {
 					addError(operation, path.equals("/api/auth/login") ? ErrorCode.LOGIN_FAILED : ErrorCode.UNAUTHORIZED);
 				}
 				if (method != PathItem.HttpMethod.GET) {

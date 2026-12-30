@@ -77,7 +77,7 @@ public class SecurityConfiguration {
 						.csrfTokenRequestHandler(new HeaderOnlyCsrfHandler()))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/actuator/health").permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/signup").permitAll()
 						.anyRequest().authenticated())
 				.exceptionHandling(errors -> errors
 						.authenticationEntryPoint((request, response, ex) -> writeProblem(response, ErrorCode.UNAUTHORIZED))

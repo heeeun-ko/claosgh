@@ -42,10 +42,15 @@ class SwaggerIntegrationTest {
 
 	@Test
 	void documentsAuthenticationAndSettingsWithoutExposingInternalParameters() throws Exception {
-		var paths = apiDocs().path("paths");
+		var docs = apiDocs();
+		var paths = docs.path("paths");
 		assertThat(paths.path("/api/auth/csrf").path("get").path("summary").asString()).isEqualTo("CSRF 토큰 발급");
 		assertThat(paths.path("/api/auth/csrf").path("get").has("parameters")).isFalse();
 		assertThat(paths.path("/api/auth/login").at("/post/responses/204").isObject()).isTrue();
+		var signup = paths.path("/api/auth/signup").at("/post/responses");
+		assertThat(signup.propertyNames()).contains("201", "400", "403", "409").doesNotContain("401");
+		assertThat(docs.at("/components/schemas/SignupRequest/properties").propertyNames())
+				.containsExactlyInAnyOrder("email", "password", "name", "birthday");
 		assertThat(paths.path("/api/auth/logout").at("/post/responses/204").isObject()).isTrue();
 		assertThat(paths.path("/api/auth/me").at("/get/summary").asString()).isEqualTo("내 정보 조회");
 		for (String path : new String[]{"/api/categories", "/api/payment-methods", "/api/persons"}) {

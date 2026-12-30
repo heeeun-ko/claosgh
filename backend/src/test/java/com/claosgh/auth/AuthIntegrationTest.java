@@ -89,6 +89,19 @@ class AuthIntegrationTest {
 	}
 
 	@Test
+	void anyoneCanSignUpWithOnlyEmailPasswordAndName() throws Exception {
+		var csrf = csrfCookie();
+		mvc.perform(post("/api/auth/signup").cookie(csrf).header(CSRF_HEADER, csrf.getValue())
+						.contentType(MediaType.APPLICATION_JSON).content("""
+								{"email":"public@example.test","password":"12345678","name":"테스트"}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.email").value("public@example.test"))
+				.andExpect(jsonPath("$.birthday").isEmpty())
+				.andExpect(cookie().doesNotExist(SESSION));
+	}
+
+	@Test
 	void loginRequiresMatchingCookieAndHeader() throws Exception {
 		var csrf = csrfCookie();
 		for (var request : new MockHttpServletRequestBuilder[]{
