@@ -41,4 +41,14 @@ public interface CategoryRepository extends Repository<Category, Long> {
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Category> findForUpdateByIdAndUser_IdAndType(long id, long userId, CategoryType type);
+
+	@Query("""
+			select count(c) > 0 from Category c where c.id = :id and (
+				exists (select e.id from Expense e where e.category = c)
+				or exists (select i.id from Income i where i.category = c)
+			)
+			""")
+	boolean isUsed(long id);
+
+	void delete(Category category);
 }

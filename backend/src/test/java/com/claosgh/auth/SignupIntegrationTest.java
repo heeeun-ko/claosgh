@@ -24,6 +24,9 @@ import tools.jackson.databind.ObjectMapper;
 
 import static com.claosgh.PostgresTestConfiguration.INITIAL_EMAIL;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
@@ -74,9 +77,8 @@ class SignupIntegrationTest {
 				.andExpect(jsonPath("$[3].name").value("쇼핑"));
 		mvc.perform(get("/api/categories?type=INCOME").cookie(session))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(6))
-				.andExpect(jsonPath("$[0].type").value("INCOME"))
-				.andExpect(jsonPath("$[0].name").value("월급"));
+				.andExpect(jsonPath("$[*].type", everyItem(is("INCOME"))))
+				.andExpect(jsonPath("$[*].name", contains("월급", "상여금", "용돈", "기타")));
 		mvc.perform(get("/api/payment-methods").cookie(session))
 				.andExpect(jsonPath("$.length()").value(2))
 				.andExpect(jsonPath("$[0].name").value("현금"))
@@ -84,7 +86,7 @@ class SignupIntegrationTest {
 		assertThat(jdbc.sql("select count(*) from category c join users u on u.id=c.user_id where u.email=? and c.type='EXPENSE'")
 				.param(INITIAL_EMAIL).query(Long.class).single()).isEqualTo(9);
 		assertThat(jdbc.sql("select count(*) from category c join users u on u.id=c.user_id where u.email=? and c.type='INCOME'")
-				.param(INITIAL_EMAIL).query(Long.class).single()).isEqualTo(6);
+				.param(INITIAL_EMAIL).query(Long.class).single()).isEqualTo(4);
 		var nextCsrf = login.getCookie("XSRF-TOKEN");
 		mvc.perform(post("/api/auth/logout").cookie(session, nextCsrf).header("X-XSRF-TOKEN", nextCsrf.getValue()))
 				.andExpect(status().isNoContent());

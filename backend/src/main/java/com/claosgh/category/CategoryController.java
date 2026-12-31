@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -69,5 +70,13 @@ public class CategoryController {
 			@RequestParam(defaultValue = "EXPENSE") CategoryType type,
 			@Valid @RequestBody ActiveRequest request) {
 		return categories.changeActive(user.getUserId(), id, type, request.active());
+	}
+
+	@Operation(summary = "카테고리 삭제", description = "수입·지출 내역에 쓰인 카테고리는 삭제할 수 없습니다. 숨기기를 사용하세요.")
+	@DeleteMapping("/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(@AuthenticationPrincipal LoginUser user, @PathVariable long id,
+			@RequestParam(defaultValue = "EXPENSE") CategoryType type) {
+		categories.delete(user.getUserId(), id, type);
 	}
 }

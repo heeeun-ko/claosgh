@@ -95,6 +95,15 @@ public class CategoryService {
 		return CategoryResponse.from(category);
 	}
 
+	public void delete(long userId, long id, CategoryType type) {
+		// 내역 저장과 같은 행을 잠가, 확인과 삭제 사이에 새 내역이 연결되지 않게 한다.
+		var category = forUpdate(userId, id, type);
+		if (categories.isUsed(id)) {
+			throw new BusinessException(ErrorCode.CATEGORY_IN_USE);
+		}
+		categories.delete(category);
+	}
+
 	private Category forUpdate(long userId, long id, CategoryType type) {
 		return categories.findForUpdateByIdAndUser_IdAndType(id, userId, type)
 				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));

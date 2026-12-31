@@ -70,9 +70,9 @@ class InitialAccountIntegrationTest {
 		jdbc.sql("update category set name='급여' where user_id=? and name='월급'").param(existing).update();
 		initializer.run(new DefaultApplicationArguments());
 		assertThat(jdbc.sql("select name from category where user_id=? and not active order by sort_order")
-				.param(existing).query(String.class).list()).containsExactly("급여", "상여금", "부수입", "이자", "용돈", "기타");
+				.param(existing).query(String.class).list()).containsExactly("급여", "상여금", "용돈", "기타");
 		assertThat(jdbc.sql("select count(*) from category where user_id=?").param(existing)
-				.query(Long.class).single()).isEqualTo(6);
+				.query(Long.class).single()).isEqualTo(4);
 	}
 
 	private void assertIncomeDefaults(long userId) {
@@ -81,8 +81,8 @@ class InitialAccountIntegrationTest {
 				where user_id = ? and type = 'INCOME' and active order by sort_order
 				""").param(userId).query(InitialCategory.class).list();
 		assertThat(income).extracting(InitialCategory::name)
-				.containsExactly("월급", "상여금", "부수입", "이자", "용돈", "기타");
-		assertThat(income).extracting(InitialCategory::sortOrder).containsExactly(1, 2, 3, 4, 5, 6);
+				.containsExactly("월급", "상여금", "용돈", "기타");
+		assertThat(income).extracting(InitialCategory::sortOrder).containsExactly(1, 2, 3, 4);
 		assertThat(income).extracting(InitialCategory::color).doesNotHaveDuplicates();
 	}
 

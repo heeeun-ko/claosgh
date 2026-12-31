@@ -53,6 +53,7 @@ class SwaggerIntegrationTest {
 				.containsExactlyInAnyOrder("email", "password", "name", "birthday");
 		assertThat(paths.path("/api/auth/logout").at("/post/responses/204").isObject()).isTrue();
 		assertThat(paths.path("/api/auth/me").at("/get/summary").asString()).isEqualTo("내 정보 조회");
+		assertThat(paths.path("/api/categories/{id}").at("/delete/responses/204").isObject()).isTrue();
 		for (String path : new String[]{"/api/categories", "/api/payment-methods", "/api/persons"}) {
 			assertThat(paths.path(path).at("/get/parameters")).hasSize(path.equals("/api/categories") ? 2 : 1);
 			assertThat(paths.path(path).at("/get/parameters/0/name").asString()).isEqualTo("includeInactive");

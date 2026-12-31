@@ -13,6 +13,7 @@ import com.claosgh.category.CategoryType;
 import com.claosgh.expense.Expense;
 import com.claosgh.expense.ExpensePerson;
 import com.claosgh.global.error.BusinessException;
+import com.claosgh.income.Income;
 import com.claosgh.paymentmethod.PaymentMethod;
 import com.claosgh.paymentmethod.PaymentMethodType;
 import com.claosgh.person.Person;
@@ -45,6 +46,7 @@ import static com.claosgh.PostgresTestConfiguration.INITIAL_EMAIL;
 import static com.claosgh.PostgresTestConfiguration.INITIAL_PASSWORD;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -196,8 +198,8 @@ class SettingsApiIntegrationTest {
 				{"name":"식비","type":"INCOME","color":"#123456"}
 				""";
 		long id = create(CATEGORIES, body);
-		list(income, false).andExpect(jsonPath("$[6].sortOrder").value(7))
-				.andExpect(jsonPath("$[6].type").value("INCOME"));
+		list(income, false).andExpect(jsonPath("$[4].sortOrder").value(5))
+				.andExpect(jsonPath("$[4].type").value("INCOME"));
 		write(post(CATEGORIES), body).andExpect(status().isConflict());
 		write(put(CATEGORIES + "/" + id), """
 				{"name":"환급","type":"INCOME","color":"#ABCDEF","sortOrder":7}
@@ -328,6 +330,7 @@ class SettingsApiIntegrationTest {
 		assertInaccessible(CATEGORIES, category.getId(), """
 				{"name":"변경","color":"#456789","sortOrder":1}
 				""");
+		write(delete(CATEGORIES + "/" + category.getId()), "").andExpect(status().isNotFound());
 		assertInaccessible(METHODS, method.getId(), "{\"name\":\"변경\"}");
 		assertInaccessible(PERSONS, person.getId(), "{\"name\":\"변경\"}");
 		write(post(PERSONS), "{\"name\":\"동행\",\"userId\":" + other.getId() + "}")
@@ -467,6 +470,47 @@ class SettingsApiIntegrationTest {
 		assertThatThrownBy(() -> saved.getCategory().requireForNewExpense(owner)).isInstanceOf(BusinessException.class);
 		assertThatThrownBy(() -> saved.getPaymentMethod().requireForNewExpense(owner)).isInstanceOf(BusinessException.class);
 		assertThatThrownBy(() -> linkedPerson.requireForNewExpense(owner)).isInstanceOf(BusinessException.class);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"EXPENSE", "INCOME"})
+	void unusedCategoryCanBeDeletedAndItsNameReused(String type) throws Exception {
+		String body = """
+				{"name":"운동","type":"%s","color":"#123456"}
+				""".formatted(type);
+		long id = create(CATEGORIES, body);
+		String path = CATEGORIES + "/" + id + "?type=" + type;
+		mvc.perform(delete(path).cookie(session)).andExpect(status().isForbidden());
+		String otherType = type.equals("INCOME") ? "EXPENSE" : "INCOME";
+		write(delete(CATEGORIES + "/" + id + "?type=" + otherType), "").andExpect(status().isNotFound());
+		write(delete(path), "").andExpect(status().isNoContent());
+		entityManager.flush();
+		entityManager.clear();
+		assertThat(ids(CATEGORIES + "?type=" + type, true)).doesNotContain(id);
+		write(delete(path), "").andExpect(status().isNotFound());
+		create(CATEGORIES, body);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"EXPENSE", "INCOME"})
+	void usedCategoryCanOnlyBeHiddenUntilItsEntryIsGone(String type) throws Exception {
+		var owner = users.findByEmail(INITIAL_EMAIL).orElseThrow();
+		long id = create(CATEGORIES, """
+				{"name":"취미","type":"%s","color":"#123456"}
+				""".formatted(type));
+		var category = entityManager.find(Category.class, id);
+		var date = LocalDate.of(2026, 12, 10);
+		Object entry = type.equals("INCOME") ? new Income(owner, category, null, "중고 판매", 15000, date, null)
+				: new Expense(owner, category, null, "영화", 15000, date, 1, false, null);
+		entityManager.persist(entry);
+		String path = CATEGORIES + "/" + id + "?type=" + type;
+		write(delete(path), "").andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("CATEGORY_IN_USE"));
+		write(patch(CATEGORIES + "/" + id + "/active?type=" + type), "{\"active\":false}").andExpect(status().isOk());
+		write(delete(path), "").andExpect(status().isConflict());
+		assertThat(ids(CATEGORIES + "?type=" + type, true)).contains(id);
+		entityManager.remove(entry);
+		write(delete(path), "").andExpect(status().isNoContent());
 	}
 
 	private void assertInaccessible(String path, long id, String update) throws Exception {
