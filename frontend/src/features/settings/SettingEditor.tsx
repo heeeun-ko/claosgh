@@ -3,7 +3,7 @@ import { ApiError } from '../../shared/api/client'
 import { Icon } from '../../shared/components/Icon'
 import { RequestError } from '../../shared/components/RequestError'
 import { saveSetting, useSettingMutation } from './api'
-import { DeleteCategoryDialog } from './DeleteCategoryDialog'
+import { DeleteSettingDialog } from './DeleteSettingDialog'
 import { CategoryFields, Field } from './Fields'
 import { readSetting } from './form'
 import { sections } from './labels'
@@ -13,7 +13,6 @@ import type { EditorProps } from './types'
 export function SettingEditor({ resource, categoryType, item, close }: EditorProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [deleting, setDeleting] = useState(false)
-  const category = item && 'color' in item ? item : undefined
   const label = resource === 'categories'
     ? `${categoryType === 'INCOME' ? '수입' : '지출'} 카테고리`
     : sections.find((section) => section.resource === resource)?.label
@@ -76,7 +75,7 @@ export function SettingEditor({ resource, categoryType, item, close }: EditorPro
               />
             </Field>
             {resource === 'categories' && (
-              <CategoryFields item={category} errors={errors} />
+              <CategoryFields item={item && 'color' in item ? item : undefined} errors={errors} />
             )}
             {resource === 'payment-methods' && (
               <PaymentFields item={item && 'closingDay' in item ? item : undefined} errors={errors} />
@@ -86,7 +85,7 @@ export function SettingEditor({ resource, categoryType, item, close }: EditorPro
         <footer>
           {save.isError && <RequestError error={save.error} />}
           <div className="setting-actions">
-            {category && (
+            {item && (
               <button type="button" className="setting-delete" disabled={save.isPending} onClick={() => setDeleting(true)}>
                 삭제
               </button>
@@ -97,8 +96,14 @@ export function SettingEditor({ resource, categoryType, item, close }: EditorPro
           </div>
         </footer>
       </form>
-      {deleting && category && (
-        <DeleteCategoryDialog item={category} onClose={() => setDeleting(false)} onDone={close} />
+      {deleting && item && (
+        <DeleteSettingDialog
+          resource={resource}
+          categoryType={categoryType}
+          item={item}
+          onClose={() => setDeleting(false)}
+          onDone={close}
+        />
       )}
     </dialog>
   )

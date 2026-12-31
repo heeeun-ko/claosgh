@@ -44,7 +44,13 @@ export type EditorProps = {
   close: () => void
 }
 
-export type DeleteCategoryProps = { item: Category; onClose: () => void; onDone: () => void }
+export type DeleteSettingProps = {
+  resource: Resource
+  categoryType: CategoryType
+  item: Setting
+  onClose: () => void
+  onDone: () => void
+}
 
 export type FieldProps = {
   name: string

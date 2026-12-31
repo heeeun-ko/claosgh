@@ -1,6 +1,6 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../shared/api/client'
-import type { Category, CategoryType, Resource, Setting, SettingInput, SettingsMap } from './types'
+import type { CategoryType, Resource, Setting, SettingInput, SettingsMap } from './types'
 
 function typeQuery(resource: Resource, type: CategoryType) {
   return resource === 'categories' ? `?type=${type}` : ''
@@ -51,13 +51,16 @@ export function useSettingMutation<T>(resource: Resource, save: (data: T) => Pro
   })
 }
 
-export function useDeleteCategory({ id, type }: Category) {
+export function useDeleteSetting(resource: Resource, id: number, type: CategoryType) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: () => api<void>(`/api/categories/${id}${typeQuery('categories', type)}`, { method: 'DELETE' }),
+    mutationFn: () => api<void>(`/api/${resource}/${id}${typeQuery(resource, type)}`, { method: 'DELETE' }),
     networkMode: 'always',
     retry: false,
-    onSettled: () => client.invalidateQueries({ queryKey: ['settings', 'categories'] }),
+    onSettled: () => Promise.all([
+      client.invalidateQueries({ queryKey: ['settings', resource] }),
+      ...(resource === 'payment-methods' ? [client.invalidateQueries({ queryKey: ['cards'] })] : []),
+    ]),
   })
 }
 
