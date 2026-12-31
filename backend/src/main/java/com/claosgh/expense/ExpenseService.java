@@ -4,22 +4,19 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
-
 import com.claosgh.cardpayment.CardPaymentService;
 import com.claosgh.category.CategoryService;
 import com.claosgh.expense.dto.ExpenseRequest;
 import com.claosgh.expense.dto.ExpenseResponse;
 import com.claosgh.global.error.BusinessException;
 import com.claosgh.global.error.ErrorCode;
-import com.claosgh.paymentmethod.PaymentMethod;
 import com.claosgh.paymentmethod.PaymentMethodService;
 import com.claosgh.person.PersonService;
 import com.claosgh.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import static com.claosgh.global.DomainChecks.requireField;
+import static com.claosgh.global.DomainChecks.requireWithinYear;
 
 @Service
 @RequiredArgsConstructor
@@ -36,8 +33,8 @@ public class ExpenseService {
 
 	public ExpenseResponse create(long userId, ExpenseRequest request) {
 		request.requireUniquePersons();
-		var expense = new Expense(users.requireUser(userId), categories.requireForExpense(userId, request.categoryId()),
-				paymentMethod(userId, request.paymentMethodId()), request.title().strip(), request.amount(),
+		var expense = new Expense(users.requireUser(userId), categories.requireForEntry(userId, request.categoryId()),
+				methods.forEntry(userId, request.paymentMethodId()), request.title().strip(), request.amount(),
 				request.usedDate(), request.installmentMonths(), request.performanceExcluded(), request.memo());
 		expenses.save(expense);
 		savePersons(userId, expense, request.personIds(), List.of());
@@ -47,8 +44,7 @@ public class ExpenseService {
 
 	@Transactional(readOnly = true)
 	public List<ExpenseResponse> list(long userId, LocalDate from, LocalDate to, Long categoryId, Long paymentMethodId) {
-		requireField(!from.isAfter(to), "to", "종료일은 시작일과 같거나 이후여야 합니다.");
-		requireField(to.isBefore(from.plusYears(1)), "to", "시작일의 1년 뒤 전날까지만 조회할 수 있습니다.");
+		requireWithinYear(from, to);
 		return responses(userId, expenses.findInPeriod(userId, from, to, categoryId, paymentMethodId));
 	}
 
@@ -62,8 +58,8 @@ public class ExpenseService {
 	public ExpenseResponse update(long userId, long id, ExpenseRequest request) {
 		var expense = forUpdate(userId, id);
 		request.requireUniquePersons();
-		boolean recalculate = expense.revise(categories.requireForExpense(userId, request.categoryId()),
-				paymentMethod(userId, request.paymentMethodId()), request.title().strip(), request.amount(),
+		boolean recalculate = expense.revise(categories.requireForEntry(userId, request.categoryId()),
+				methods.forEntry(userId, request.paymentMethodId()), request.title().strip(), request.amount(),
 				request.usedDate(), request.installmentMonths(), request.performanceExcluded(), request.memo());
 		savePersons(userId, expense, request.personIds(), companions.findForExpenses(userId, List.of(id)));
 		if (recalculate) {
@@ -79,10 +75,6 @@ public class ExpenseService {
 	private Expense forUpdate(long userId, long id) {
 		return expenses.findForUpdateByIdAndUser_Id(id, userId)
 				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
-	}
-
-	private PaymentMethod paymentMethod(long userId, Long id) {
-		return id == null ? null : methods.requireForExpense(userId, id);
 	}
 
 	private void savePersons(long userId, Expense expense, List<Long> ids, List<ExpensePerson> existing) {

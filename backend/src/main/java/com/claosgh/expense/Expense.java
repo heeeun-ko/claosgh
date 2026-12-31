@@ -1,7 +1,6 @@
 package com.claosgh.expense;
 
 import java.time.LocalDate;
-
 import com.claosgh.cardpayment.InstallmentPlan;
 import com.claosgh.category.Category;
 import com.claosgh.global.BaseEntity;
@@ -20,10 +19,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ColumnDefault;
-
 import static com.claosgh.global.DomainChecks.require;
 import static com.claosgh.global.DomainChecks.requireField;
 import static com.claosgh.global.DomainChecks.requiredText;
+import static com.claosgh.global.OrderedSetting.sameSetting;
 
 @Getter
 @Entity
@@ -110,12 +109,8 @@ public class Expense extends BaseEntity {
 		this.installmentMonths = plan.months();
 		this.performanceExcluded = performanceExcluded;
 		this.memo = memo;
-		return recalculate;
-	}
 
-	private static boolean sameSetting(BaseEntity current, BaseEntity selected) {
-		return current == selected || (current != null && selected != null && current.getId() != null
-				&& current.getId().equals(selected.getId()));
+		return recalculate;
 	}
 
 	public boolean hasCardPayments() {

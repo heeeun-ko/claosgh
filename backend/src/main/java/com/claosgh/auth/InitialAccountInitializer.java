@@ -1,7 +1,6 @@
 package com.claosgh.auth;
 
 import java.util.List;
-
 import com.claosgh.auth.dto.LoginRequest;
 import com.claosgh.user.User;
 import com.claosgh.user.UserService;
@@ -32,7 +31,7 @@ public class InitialAccountInitializer implements ApplicationRunner {
 	@Override
 	@Transactional
 	public void run(ApplicationArguments args) {
-		users.createFirstUser(this::initialUser).ifPresent(defaults::createFor);
+		users.createFirstUser(this::initialUser).ifPresentOrElse(defaults::createFor, defaults::updateExistingAccounts);
 	}
 
 	private User initialUser() {

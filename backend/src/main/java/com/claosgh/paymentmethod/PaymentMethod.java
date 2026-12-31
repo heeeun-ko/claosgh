@@ -102,4 +102,10 @@ public class PaymentMethod extends OrderedSetting {
 		owner.requireSameUser(user);
 		require(isActive());
 	}
+
+	public void requireForNewIncome(User owner) {
+		owner.requireSameUser(user);
+		requireField(isActive() && (type == PaymentMethodType.CASH || type == PaymentMethodType.TRANSFER),
+				"paymentMethodId", "사용 중인 현금 또는 계좌이체를 선택해 주세요.");
+	}
 }

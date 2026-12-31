@@ -2,8 +2,8 @@ package com.claosgh.calendar;
 
 import java.time.MonthDay;
 import java.time.YearMonth;
-
 import com.claosgh.calendar.dto.CalendarResponse;
+import com.claosgh.calendar.dto.CalendarResponse.DailyIncome;
 import com.claosgh.calendar.dto.CalendarResponse.DailySpending;
 import com.claosgh.calendar.dto.CalendarResponse.ScheduledAmount;
 import com.claosgh.paymentmethod.AnnualFeeCalculator;
@@ -27,6 +27,11 @@ public class CalendarService {
 		var days = rows.stream()
 				.map(row -> new DailySpending(row.getSpentOn(), row.getSpent(), row.getExpenseCount()))
 				.toList();
+		var incomeRows = calendar.income(userId, start, end);
+		long totalIncome = incomeRows.isEmpty() ? 0 : incomeRows.getFirst().getTotalIncome();
+		var incomeDays = incomeRows.stream()
+				.map(row -> new DailyIncome(row.getReceivedOn(), row.getAmount(), row.getIncomeCount()))
+				.toList();
 		var payments = calendar.payments(userId, start, end).stream()
 				.map(row -> new ScheduledAmount(row.getPaymentMethodId(), row.getName(), row.getDueDate(), row.getAmount()))
 				.toList();
@@ -38,6 +43,6 @@ public class CalendarService {
 				.filter(date -> date.getMonth() == month.getMonth())
 				.map(date -> MonthDay.from(date).atYear(month.getYear()))
 				.orElse(null);
-		return new CalendarResponse(month.toString(), total, days, payments, fees, birthday);
+		return new CalendarResponse(month.toString(), total, days, totalIncome, incomeDays, payments, fees, birthday);
 	}
 }

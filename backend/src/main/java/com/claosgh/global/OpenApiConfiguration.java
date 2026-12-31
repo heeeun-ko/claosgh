@@ -3,7 +3,6 @@ package com.claosgh.global;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
 import com.claosgh.global.error.ErrorCode;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -24,7 +23,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
-
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
 
 @Configuration(proxyBeanMethods = false)
@@ -46,11 +44,12 @@ public class OpenApiConfiguration {
 
 	@Bean
 	OpenAPI claosghApi() {
-		var info = new Info().title("Claosgh 가계부 API").version("1단계")
+		var info = new Info().title("Claosgh 가계부 API").version("2단계 · 수입 기록")
 				.description("""
 						**인증 → 회원가입**에서 이메일, 비밀번호, 이름으로 계정을 만들 수 있습니다.
 						**인증 → 로그인**에서 예시를 본인 계정의 이메일과 비밀번호로 바꾸고 **Execute**를 누르세요.
-						204가 나오면 설정에서 카테고리와 결제수단 ID를 확인하고 **지출**을 등록하세요.
+						204가 나오면 설정에서 카테고리와 결제수단 ID를 확인하고 **지출** 또는 **수입**을 등록하세요.
+						**수입**은 카테고리 목록에서 type을 INCOME으로 선택하세요. 입금 수단은 현금·계좌이체 중 선택하거나 생략할 수 있습니다.
 						**캘린더**와 **카드 탭**에서 사용 월별 지출과 실적을, **카드값**에서 결제 예정 월별 회차를 확인할 수 있습니다.
 
 						브라우저가 세션 쿠키를 유지하고 Swagger UI가 CSRF 헤더를 자동으로 보냅니다.
@@ -59,7 +58,7 @@ public class OpenApiConfiguration {
 		return new OpenAPI().info(info).tags(List.of(
 				new Tag().name("인증"), new Tag().name("카테고리"),
 				new Tag().name("결제수단"), new Tag().name("사람"),
-				new Tag().name("지출"), new Tag().name("카드값"),
+				new Tag().name("지출"), new Tag().name("수입"), new Tag().name("카드값"),
 				new Tag().name("캘린더"), new Tag().name("카드 탭")));
 	}
 
@@ -83,7 +82,8 @@ public class OpenApiConfiguration {
 				if (operation.getRequestBody() != null || (operation.getParameters() != null && !operation.getParameters().isEmpty())) {
 					addError(operation, ErrorCode.VALIDATION_FAILED);
 				}
-				if (path.contains("{id}") || (path.equals("/api/expenses") && method == PathItem.HttpMethod.POST)) {
+				if (path.contains("{id}") || (method == PathItem.HttpMethod.POST
+						&& (path.equals("/api/expenses") || path.equals("/api/incomes")))) {
 					addError(operation, ErrorCode.NOT_FOUND);
 				}
 				if (path.endsWith("/order")) {

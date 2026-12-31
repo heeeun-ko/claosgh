@@ -36,7 +36,13 @@ public abstract class OrderedSetting extends BaseEntity {
 		sortOrder = last + 1;
 	}
 
-	// 등록 및 지출 처리와 같은 잠금 순서를 사용하도록 ID 순으로 잠근 뒤 표시 순서를 구한다.
+	// 기록에 이미 연결된 설정은 숨긴 뒤에도 그대로 유지할 수 있다.
+	public static <T extends OrderedSetting> boolean sameSetting(T current, T selected) {
+		return current == selected || (current != null && selected != null && current.getId() != null
+				&& current.getId().equals(selected.getId()));
+	}
+
+	// 등록 및 수입·지출 처리와 같은 잠금 순서를 사용하도록 ID 순으로 잠근 뒤 표시 순서를 구한다.
 	public static void reorder(List<? extends OrderedSetting> locked, List<Long> ids) {
 		requireField(new HashSet<>(ids).size() == ids.size(), "ids", "중복된 항목이 있습니다.");
 		var activeById = new HashMap<Long, OrderedSetting>();

@@ -17,4 +17,8 @@ class AccountDefaults {
 		categories.createDefaults(user);
 		paymentMethods.createDefaults(user);
 	}
+
+	void updateExistingAccounts() {
+		categories.createMissingIncomeDefaults();
+	}
 }

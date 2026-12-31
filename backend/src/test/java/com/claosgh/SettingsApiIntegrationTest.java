@@ -172,7 +172,7 @@ class SettingsApiIntegrationTest {
 	void reordersTiedExpenseCategoriesWithoutChangingIncomeOrAnotherUser() throws Exception {
 		var owner = users.findByEmail(INITIAL_EMAIL).orElseThrow();
 		var other = users.save(new User("other@example.test", "test-hash", "다른 사용자", null));
-		var income = new Category(owner, CategoryType.INCOME, "월급", "#123456", 77);
+		var income = new Category(owner, CategoryType.INCOME, "추가 수입", "#123456", 77);
 		var foreign = new Category(other, CategoryType.EXPENSE, "친구", "#123456", 88);
 		entityManager.persist(income);
 		entityManager.persist(foreign);
@@ -186,6 +186,37 @@ class SettingsApiIntegrationTest {
 		assertThat(ids(CATEGORIES, false)).containsExactlyElementsOf(requested);
 		assertThat(entityManager.find(Category.class, income.getId()).getSortOrder()).isEqualTo(77);
 		assertThat(entityManager.find(Category.class, foreign.getId()).getSortOrder()).isEqualTo(88);
+	}
+
+	@Test
+	void incomeCategorySettingsAreIndependentOfExpenses() throws Exception {
+		String income = CATEGORIES + "?type=INCOME";
+		var expenses = ids(CATEGORIES, true);
+		String body = """
+				{"name":"식비","type":"INCOME","color":"#123456"}
+				""";
+		long id = create(CATEGORIES, body);
+		list(income, false).andExpect(jsonPath("$[6].sortOrder").value(7))
+				.andExpect(jsonPath("$[6].type").value("INCOME"));
+		write(post(CATEGORIES), body).andExpect(status().isConflict());
+		write(put(CATEGORIES + "/" + id), """
+				{"name":"환급","type":"INCOME","color":"#ABCDEF","sortOrder":7}
+				""").andExpect(status().isOk()).andExpect(jsonPath("$.name").value("환급"));
+		var reversed = ids(income, false).reversed();
+		write(patch(CATEGORIES + "/order?type=INCOME"), mapper.writeValueAsString(Map.of("ids", reversed)))
+				.andExpect(status().isNoContent());
+		assertThat(ids(income, false)).containsExactlyElementsOf(reversed);
+		String active = CATEGORIES + "/" + id + "/active?type=INCOME";
+		write(patch(active), """
+				{"active":false}
+				""").andExpect(status().isOk());
+		assertThat(ids(income, false)).doesNotContain(id);
+		assertThat(ids(income, true)).contains(id);
+		write(patch(active), """
+				{"active":true}
+				""").andExpect(status().isOk());
+		assertThat(ids(income, false)).containsExactlyElementsOf(reversed);
+		assertThat(ids(CATEGORIES, true)).containsExactlyElementsOf(expenses);
 	}
 
 	@Test
@@ -375,7 +406,7 @@ class SettingsApiIntegrationTest {
 
 	@ParameterizedTest
 	@CsvSource(delimiter = '|', textBlock = """
-			categories | {"name":"식사","type":"INCOME","color":"#123456"} | type
+			categories | {"name":"식사","type":"UNKNOWN","color":"#123456"} | type
 			categories | {"name":"운동","color":"#GGGGGG"} | color
 			categories | {"name":"운동","color":"#123456","sortOrder":1.5} | sortOrder
 			persons | {"name":" "} | name

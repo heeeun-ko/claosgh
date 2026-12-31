@@ -72,12 +72,19 @@ class SignupIntegrationTest {
 		mvc.perform(get("/api/categories").cookie(session))
 				.andExpect(jsonPath("$.length()").value(9))
 				.andExpect(jsonPath("$[3].name").value("쇼핑"));
+		mvc.perform(get("/api/categories?type=INCOME").cookie(session))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(6))
+				.andExpect(jsonPath("$[0].type").value("INCOME"))
+				.andExpect(jsonPath("$[0].name").value("월급"));
 		mvc.perform(get("/api/payment-methods").cookie(session))
 				.andExpect(jsonPath("$.length()").value(2))
 				.andExpect(jsonPath("$[0].name").value("현금"))
 				.andExpect(jsonPath("$[1].name").value("계좌이체"));
-		assertThat(jdbc.sql("select count(*) from category c join users u on u.id=c.user_id where u.email=?")
+		assertThat(jdbc.sql("select count(*) from category c join users u on u.id=c.user_id where u.email=? and c.type='EXPENSE'")
 				.param(INITIAL_EMAIL).query(Long.class).single()).isEqualTo(9);
+		assertThat(jdbc.sql("select count(*) from category c join users u on u.id=c.user_id where u.email=? and c.type='INCOME'")
+				.param(INITIAL_EMAIL).query(Long.class).single()).isEqualTo(6);
 		var nextCsrf = login.getCookie("XSRF-TOKEN");
 		mvc.perform(post("/api/auth/logout").cookie(session, nextCsrf).header("X-XSRF-TOKEN", nextCsrf.getValue()))
 				.andExpect(status().isNoContent());

@@ -1,7 +1,6 @@
 package com.claosgh.paymentmethod;
 
 import java.util.List;
-
 import com.claosgh.global.OrderedSetting;
 import com.claosgh.global.error.BusinessException;
 import com.claosgh.global.error.ErrorCode;
@@ -27,8 +26,11 @@ public class PaymentMethodService {
 				.map(PaymentMethodResponse::from).toList();
 	}
 
-	public PaymentMethod requireForExpense(long userId, long id) {
-		return paymentMethods.findForExpenseByIdAndUser_Id(id, userId)
+	public PaymentMethod forEntry(long userId, Long id) {
+		if (id == null) {
+			return null;
+		}
+		return paymentMethods.findForEntryByIdAndUser_Id(id, userId)
 				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 	}
 

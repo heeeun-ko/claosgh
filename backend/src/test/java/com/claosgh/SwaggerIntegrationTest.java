@@ -54,7 +54,7 @@ class SwaggerIntegrationTest {
 		assertThat(paths.path("/api/auth/logout").at("/post/responses/204").isObject()).isTrue();
 		assertThat(paths.path("/api/auth/me").at("/get/summary").asString()).isEqualTo("내 정보 조회");
 		for (String path : new String[]{"/api/categories", "/api/payment-methods", "/api/persons"}) {
-			assertThat(paths.path(path).at("/get/parameters")).hasSize(1);
+			assertThat(paths.path(path).at("/get/parameters")).hasSize(path.equals("/api/categories") ? 2 : 1);
 			assertThat(paths.path(path).at("/get/parameters/0/name").asString()).isEqualTo("includeInactive");
 			assertThat(paths.path(path).at("/post/responses/201").isObject()).isTrue();
 			assertThat(paths.path(path + "/{id}").at("/put/summary").asString()).contains("수정");
@@ -63,6 +63,49 @@ class SwaggerIntegrationTest {
 			assertThat(order.path("summary").asString()).contains("순서 변경");
 			assertThat(order.path("responses").propertyNames()).contains("204", "400", "401", "403", "409");
 		}
+	}
+
+	@Test
+	void documentsIncomeAndRunsItsExampleWithSwaggerCookies() throws Exception {
+		var docs = apiDocs();
+		var paths = docs.path("paths");
+		var type = paths.path("/api/categories").at("/get/parameters/1");
+		assertThat(type.path("name").asString()).isEqualTo("type");
+		assertThat(type.at("/schema/default").asString()).isEqualTo("EXPENSE");
+		assertThat(type.at("/schema/enum").toString()).contains("EXPENSE", "INCOME");
+		var incomes = paths.path("/api/incomes");
+		assertThat(incomes.at("/get/parameters")).hasSize(4);
+		assertThat(incomes.at("/post/responses").propertyNames()).contains("201", "400", "401", "403", "404");
+		var detail = paths.path("/api/incomes/{id}");
+		assertThat(detail.at("/get/responses/200").isObject()).isTrue();
+		assertThat(detail.at("/put/responses/200").isObject()).isTrue();
+		assertThat(detail.at("/delete/responses/204").isObject()).isTrue();
+		var schemas = docs.at("/components/schemas");
+		assertThat(schemas.at("/CalendarResponse/example/totalIncome").asLong()).isEqualTo(3_000_000);
+		assertThat(schemas.at("/CalendarResponse/example/incomeDays/0/amount").asLong()).isEqualTo(3_000_000);
+
+		var login = loginFromSwaggerPage();
+		var csrf = login.getCookie("XSRF-TOKEN");
+		var session = login.getCookie("SESSION");
+		var categories = mvc.perform(get("/api/categories?type=INCOME").cookie(session))
+				.andExpect(status().isOk()).andReturn().getResponse();
+		var methods = mvc.perform(get("/api/payment-methods").cookie(session))
+				.andExpect(status().isOk()).andReturn().getResponse();
+		var body = (ObjectNode) schemas.at("/IncomeRequest/example");
+		body.put("categoryId", mapper.readTree(categories.getContentAsByteArray()).at("/0/id").asLong());
+		body.put("paymentMethodId", mapper.readTree(methods.getContentAsByteArray()).at("/1/id").asLong());
+		var created = mvc.perform(post("/api/incomes").cookie(session, csrf).header("X-XSRF-TOKEN", csrf.getValue())
+						.contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsBytes(body)))
+				.andExpect(status().isCreated()).andExpect(jsonPath("$.category.name").value("월급"))
+				.andExpect(jsonPath("$.paymentMethod.type").value("TRANSFER"))
+				.andReturn().getResponse();
+		long id = mapper.readTree(created.getContentAsByteArray()).path("id").asLong();
+		mvc.perform(get("/api/calendar?month=2026-12").cookie(session))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.totalIncome").value(3_000_000));
+		mvc.perform(delete("/api/incomes/{id}", id).cookie(session, csrf).header("X-XSRF-TOKEN", csrf.getValue()))
+				.andExpect(status().isNoContent());
+		mvc.perform(post("/api/auth/logout").cookie(session, csrf).header("X-XSRF-TOKEN", csrf.getValue()))
+				.andExpect(status().isNoContent());
 	}
 
 	@Test

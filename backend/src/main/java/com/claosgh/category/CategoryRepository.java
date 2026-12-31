@@ -2,7 +2,7 @@ package com.claosgh.category;
 
 import java.util.List;
 import java.util.Optional;
-
+import com.claosgh.user.User;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -15,7 +15,14 @@ public interface CategoryRepository extends Repository<Category, Long> {
 	Optional<Category> findByIdAndUser_Id(Long id, Long userId);
 
 	@Lock(LockModeType.PESSIMISTIC_READ)
-	Optional<Category> findForExpenseByIdAndUser_Id(long id, long userId);
+	Optional<Category> findForEntryByIdAndUser_Id(long id, long userId);
+
+	@Query("""
+			select u from User u where not exists (
+				select c.id from Category c where c.user = u and c.type = :type
+			)
+			""")
+	List<User> findUsersWithoutCategories(CategoryType type);
 
 	@Query("""
 			select c from Category c

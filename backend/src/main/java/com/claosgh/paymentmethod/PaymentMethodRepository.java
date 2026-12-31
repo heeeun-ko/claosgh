@@ -2,7 +2,6 @@ package com.claosgh.paymentmethod;
 
 import java.util.List;
 import java.util.Optional;
-
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -15,7 +14,7 @@ public interface PaymentMethodRepository extends Repository<PaymentMethod, Long>
 	Optional<PaymentMethod> findByIdAndUser_Id(Long id, Long userId);
 
 	@Lock(LockModeType.PESSIMISTIC_READ)
-	Optional<PaymentMethod> findForExpenseByIdAndUser_Id(long id, long userId);
+	Optional<PaymentMethod> findForEntryByIdAndUser_Id(long id, long userId);
 
 	@Query("""
 			select m from PaymentMethod m

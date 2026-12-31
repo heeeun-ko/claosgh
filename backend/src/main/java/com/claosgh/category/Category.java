@@ -17,6 +17,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import static com.claosgh.global.DomainChecks.require;
+import static com.claosgh.global.DomainChecks.requireField;
 import static com.claosgh.global.DomainChecks.requiredText;
 
 @Getter
@@ -58,5 +59,10 @@ public class Category extends OrderedSetting {
 	public void requireForNewExpense(User owner) {
 		owner.requireSameUser(user);
 		require(isActive() && type == CategoryType.EXPENSE);
+	}
+
+	public void requireForNewIncome(User owner) {
+		owner.requireSameUser(user);
+		requireField(isActive() && type == CategoryType.INCOME, "categoryId", "사용 중인 수입 카테고리를 선택해 주세요.");
 	}
 }

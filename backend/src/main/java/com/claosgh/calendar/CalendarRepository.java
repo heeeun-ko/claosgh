@@ -3,7 +3,6 @@ package com.claosgh.calendar;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-
 import com.claosgh.expense.Expense;
 import com.claosgh.paymentmethod.PaymentMethod;
 import org.springframework.data.jpa.repository.Query;
@@ -19,6 +18,15 @@ interface CalendarRepository extends Repository<Expense, Long> {
 			group by e.usedDate order by e.usedDate
 			""")
 	List<DayRow> spending(long userId, LocalDate startDate, LocalDate endDate);
+
+	@Query("""
+			select i.receivedDate as receivedOn, sum(i.amount) as amount, count(i) as incomeCount,
+			       sum(sum(i.amount)) over () as totalIncome
+			from Income i
+			where i.user.id = :userId and i.receivedDate between :startDate and :endDate
+			group by i.receivedDate order by i.receivedDate
+			""")
+	List<IncomeRow> income(long userId, LocalDate startDate, LocalDate endDate);
 
 	@Query("""
 			select m.id as paymentMethodId, m.name as name, p.dueDate as dueDate, sum(p.amount) as amount
@@ -43,6 +51,13 @@ interface CalendarRepository extends Repository<Expense, Long> {
 		long getSpent();
 		long getExpenseCount();
 		long getTotalSpent();
+	}
+
+	interface IncomeRow {
+		LocalDate getReceivedOn();
+		long getAmount();
+		long getIncomeCount();
+		long getTotalIncome();
 	}
 
 	interface PaymentRow {
