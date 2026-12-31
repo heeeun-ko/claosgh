@@ -31,4 +31,14 @@ public interface PaymentMethodRepository extends Repository<PaymentMethod, Long>
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<PaymentMethod> findForUpdateByIdAndUser_Id(long id, long userId);
+
+	@Query("""
+			select count(m) > 0 from PaymentMethod m where m.id = :id and (
+				exists (select e.id from Expense e where e.paymentMethod = m)
+				or exists (select i.id from Income i where i.paymentMethod = m)
+			)
+			""")
+	boolean isUsed(long id);
+
+	void delete(PaymentMethod paymentMethod);
 }

@@ -32,4 +32,9 @@ public interface PersonRepository extends Repository<Person, Long> {
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Person> findForUpdateByIdAndUser_Id(long id, long userId);
+
+	@Query("select count(l) > 0 from ExpensePerson l where l.person.id = :id")
+	boolean isUsed(long id);
+
+	void delete(Person person);
 }

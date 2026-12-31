@@ -17,6 +17,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -84,5 +85,12 @@ public class PaymentMethodController {
 	PaymentMethodResponse changeActive(@AuthenticationPrincipal LoginUser user, @PathVariable long id,
 			@Valid @RequestBody ActiveRequest request) {
 		return paymentMethods.changeActive(user.getUserId(), id, request.active());
+	}
+
+	@Operation(summary = "결제수단 삭제", description = "수입·지출 내역에 쓰인 결제수단은 삭제할 수 없습니다. 숨기기를 사용하세요.")
+	@DeleteMapping("/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(@AuthenticationPrincipal LoginUser user, @PathVariable long id) {
+		paymentMethods.delete(user.getUserId(), id);
 	}
 }

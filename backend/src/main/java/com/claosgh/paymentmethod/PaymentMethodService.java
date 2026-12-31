@@ -59,6 +59,15 @@ public class PaymentMethodService {
 		return PaymentMethodResponse.from(method);
 	}
 
+	public void delete(long userId, long id) {
+		// 내역 저장과 같은 행을 잠가, 확인과 삭제 사이에 새 내역이 연결되지 않게 한다.
+		var method = forUpdate(userId, id);
+		if (paymentMethods.isUsed(id)) {
+			throw new BusinessException(ErrorCode.SETTING_IN_USE);
+		}
+		paymentMethods.delete(method);
+	}
+
 	private PaymentMethod forUpdate(long userId, long id) {
 		return paymentMethods.findForUpdateByIdAndUser_Id(id, userId)
 				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));

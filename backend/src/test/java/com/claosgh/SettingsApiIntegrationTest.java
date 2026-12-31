@@ -330,7 +330,10 @@ class SettingsApiIntegrationTest {
 		assertInaccessible(CATEGORIES, category.getId(), """
 				{"name":"변경","color":"#456789","sortOrder":1}
 				""");
-		write(delete(CATEGORIES + "/" + category.getId()), "").andExpect(status().isNotFound());
+		for (String path : List.of(CATEGORIES + "/" + category.getId(), METHODS + "/" + method.getId(),
+				PERSONS + "/" + person.getId())) {
+			write(delete(path), "").andExpect(status().isNotFound());
+		}
 		assertInaccessible(METHODS, method.getId(), "{\"name\":\"변경\"}");
 		assertInaccessible(PERSONS, person.getId(), "{\"name\":\"변경\"}");
 		write(post(PERSONS), "{\"name\":\"동행\",\"userId\":" + other.getId() + "}")
@@ -505,11 +508,51 @@ class SettingsApiIntegrationTest {
 		entityManager.persist(entry);
 		String path = CATEGORIES + "/" + id + "?type=" + type;
 		write(delete(path), "").andExpect(status().isConflict())
-				.andExpect(jsonPath("$.code").value("CATEGORY_IN_USE"));
+				.andExpect(jsonPath("$.code").value("SETTING_IN_USE"));
 		write(patch(CATEGORIES + "/" + id + "/active?type=" + type), "{\"active\":false}").andExpect(status().isOk());
 		write(delete(path), "").andExpect(status().isConflict());
 		assertThat(ids(CATEGORIES + "?type=" + type, true)).contains(id);
 		entityManager.remove(entry);
+		write(delete(path), "").andExpect(status().isNoContent());
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {METHODS, PERSONS})
+	void unusedMethodOrPersonCanBeDeleted(String resource) throws Exception {
+		long id = create(resource, resource.equals(METHODS) ? CREDIT : "{\"name\":\"친구\"}");
+		String path = resource + "/" + id;
+		mvc.perform(delete(path).cookie(session)).andExpect(status().isForbidden());
+		write(delete(path), "").andExpect(status().isNoContent());
+		entityManager.flush();
+		entityManager.clear();
+		assertThat(ids(resource, true)).doesNotContain(id);
+		write(delete(path), "").andExpect(status().isNotFound());
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"expense", "income", "person"})
+	void usedMethodOrPersonCanOnlyBeHiddenUntilTheLinkIsGone(String usage) throws Exception {
+		var owner = users.findByEmail(INITIAL_EMAIL).orElseThrow();
+		String resource = usage.equals("person") ? PERSONS : METHODS;
+		long id = create(resource, usage.equals("person") ? "{\"name\":\"친구\"}" : "{\"name\":\"통장\",\"type\":\"TRANSFER\"}");
+		var category = entityManager.find(Category.class,
+				ids(usage.equals("income") ? CATEGORIES + "?type=INCOME" : CATEGORIES, false).getFirst());
+		var method = usage.equals("person") ? null : entityManager.find(PaymentMethod.class, id);
+		var date = LocalDate.of(2026, 12, 10);
+		Object link = usage.equals("income") ? new Income(owner, category, method, "급여", 15000, date, null)
+				: new Expense(owner, category, method, "영화", 15000, date, 1, false, null);
+		entityManager.persist(link);
+		if (usage.equals("person")) {
+			link = new ExpensePerson((Expense) link, entityManager.find(Person.class, id));
+			entityManager.persist(link);
+		}
+		String path = resource + "/" + id;
+		write(delete(path), "").andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("SETTING_IN_USE"));
+		changeActive(resource, id, false);
+		write(delete(path), "").andExpect(status().isConflict());
+		assertThat(ids(resource, true)).contains(id);
+		entityManager.remove(link);
 		write(delete(path), "").andExpect(status().isNoContent());
 	}
 

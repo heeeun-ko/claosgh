@@ -13,7 +13,7 @@ public enum ErrorCode {
 	NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 데이터를 찾을 수 없습니다."),
 	SETTINGS_CHANGED(HttpStatus.CONFLICT, "현재 사용 중인 항목과 일치하지 않아요. 새 목록에서 다시 이동해 주세요."),
 	DUPLICATE_NAME(HttpStatus.CONFLICT, "이미 사용 중인 이름입니다."),
-	CATEGORY_IN_USE(HttpStatus.CONFLICT, "수입·지출 내역에 쓰인 카테고리는 삭제할 수 없고 숨기기만 할 수 있어요.");
+	SETTING_IN_USE(HttpStatus.CONFLICT, "내역에 쓰이고 있어 삭제할 수 없고 숨기기만 할 수 있어요.");
 
 	private final HttpStatus status;
 	private final String detail;

@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -67,5 +68,12 @@ public class PersonController {
 	PersonResponse changeActive(@AuthenticationPrincipal LoginUser user, @PathVariable long id,
 			@Valid @RequestBody ActiveRequest request) {
 		return persons.changeActive(user.getUserId(), id, request.active());
+	}
+
+	@Operation(summary = "사람 삭제", description = "지출 내역에 연결된 사람은 삭제할 수 없습니다. 숨기기를 사용하세요.")
+	@DeleteMapping("/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(@AuthenticationPrincipal LoginUser user, @PathVariable long id) {
+		persons.delete(user.getUserId(), id);
 	}
 }

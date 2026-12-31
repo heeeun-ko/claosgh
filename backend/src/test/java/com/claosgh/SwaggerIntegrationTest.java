@@ -53,12 +53,12 @@ class SwaggerIntegrationTest {
 				.containsExactlyInAnyOrder("email", "password", "name", "birthday");
 		assertThat(paths.path("/api/auth/logout").at("/post/responses/204").isObject()).isTrue();
 		assertThat(paths.path("/api/auth/me").at("/get/summary").asString()).isEqualTo("내 정보 조회");
-		assertThat(paths.path("/api/categories/{id}").at("/delete/responses/204").isObject()).isTrue();
 		for (String path : new String[]{"/api/categories", "/api/payment-methods", "/api/persons"}) {
 			assertThat(paths.path(path).at("/get/parameters")).hasSize(path.equals("/api/categories") ? 2 : 1);
 			assertThat(paths.path(path).at("/get/parameters/0/name").asString()).isEqualTo("includeInactive");
 			assertThat(paths.path(path).at("/post/responses/201").isObject()).isTrue();
 			assertThat(paths.path(path + "/{id}").at("/put/summary").asString()).contains("수정");
+			assertThat(paths.path(path + "/{id}").at("/delete/responses/204").isObject()).isTrue();
 			assertThat(paths.path(path + "/{id}/active").at("/patch/summary").asString()).contains("숨기기");
 			var order = paths.path(path + "/order").path("patch");
 			assertThat(order.path("summary").asString()).contains("순서 변경");
