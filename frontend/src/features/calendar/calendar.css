@@ -20,28 +20,33 @@
 
 .calendar-total {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
   margin-block: 1rem 1.25rem;
   padding: 1rem;
-  min-height: 4.5rem;
   border-radius: 1.125rem;
   background: var(--accent-soft);
-  color: var(--accent-dark);
-  font-size: 0.9375rem;
-  font-weight: 700;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
-.calendar-total span {
-  flex: none;
+.calendar-total p {
+  display: grid;
+  flex: 1 0 max-content;
+  max-width: 100%;
+  gap: 0.25rem;
 }
 
 .calendar-total strong {
   color: var(--ink);
-  font-size: clamp(1.375rem, 6vw, 1.75rem);
+  font-size: clamp(1.0625rem, 4.75vw, 1.5rem);
   letter-spacing: -0.04em;
-  text-align: right;
+}
+
+.calendar-total strong.calendar-income, .calendar-income {
+  color: var(--accent-dark);
+  font-weight: 700;
 }
 
 .calendar-weekdays, .calendar-grid {
@@ -70,7 +75,7 @@
   align-items: center;
   min-width: 0;
   min-height: 4.25rem;
-  padding-block: 0.25rem;
+  padding-block: 0.0625rem;
   border: 1px solid transparent;
   border-radius: 0.875rem;
 }
@@ -96,10 +101,10 @@
   background: var(--accent-soft);
 }
 
-.calendar-spent {
-  min-height: 1rem;
-  font-size: 0.6875rem;
-  line-height: 1rem;
+.calendar-day :is(.calendar-spent, .calendar-income) {
+  min-height: 0.8125rem;
+  font-size: clamp(0.625rem, 2.9vw, 0.6875rem);
+  line-height: 0.8125rem;
   letter-spacing: -0.05em;
   white-space: nowrap;
 }
@@ -126,6 +131,13 @@
 
 .calendar-legend svg {
   color: var(--accent-dark);
+}
+
+@media (max-height: 50rem) {
+  .calendar-total {
+    margin-block: 0.5rem 0.875rem;
+    padding-block: 0.75rem;
+  }
 }
 
 .calendar-detail {
@@ -171,6 +183,7 @@
 }
 
 .calendar-empty {
+  margin-top: 0.875rem;
   padding: 1.75rem 0.75rem;
   color: var(--muted);
   text-align: center;
@@ -263,6 +276,30 @@
 
 .calendar-day:focus-visible {
   outline-offset: -2px;
+}
+
+/* 작은 화면에서는 긴 금액과 내역 이름이 서로 밀리지 않도록 줄을 나눈다. */
+@media (max-width: 23.5rem) {
+  .calendar-list li > a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 0.25rem;
+  }
+
+  .calendar-list a > .calendar-dot, .calendar-list a > svg {
+    grid-row: 1 / 3;
+  }
+
+  .calendar-list a > svg {
+    grid-column: 3;
+  }
+
+  .calendar-list a > strong {
+    grid-column: 2;
+    grid-row: 2;
+    max-width: 100%;
+    text-align: left;
+  }
 }
 
 @media (hover: hover) {

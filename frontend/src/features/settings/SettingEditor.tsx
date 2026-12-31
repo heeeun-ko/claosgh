@@ -1,19 +1,24 @@
-import { useEffect, useRef, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../../shared/api/client'
 import { Icon } from '../../shared/components/Icon'
 import { RequestError } from '../../shared/components/RequestError'
 import { saveSetting, useSettingMutation } from './api'
+import { DeleteCategoryDialog } from './DeleteCategoryDialog'
 import { CategoryFields, Field } from './Fields'
 import { readSetting } from './form'
 import { sections } from './labels'
 import { PaymentFields } from './PaymentFields'
 import type { EditorProps } from './types'
 
-export function SettingEditor({ resource, item, close }: EditorProps) {
+export function SettingEditor({ resource, categoryType, item, close }: EditorProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const label = sections.find((section) => section.resource === resource)?.label
+  const [deleting, setDeleting] = useState(false)
+  const category = item && 'color' in item ? item : undefined
+  const label = resource === 'categories'
+    ? `${categoryType === 'INCOME' ? '수입' : '지출'} 카테고리`
+    : sections.find((section) => section.resource === resource)?.label
   const save = useSettingMutation(resource, (data: FormData) =>
-    saveSetting(readSetting(resource, data, item), item?.id),
+    saveSetting(readSetting(resource, data, categoryType, item), item?.id),
   )
   const errors = save.error instanceof ApiError ? save.error.errors : []
 
@@ -40,6 +45,7 @@ export function SettingEditor({ resource, item, close }: EditorProps) {
       ref={dialog}
       aria-labelledby="setting-title"
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return
         event.preventDefault()
         if (!save.isPending) close()
       }}
@@ -70,7 +76,7 @@ export function SettingEditor({ resource, item, close }: EditorProps) {
               />
             </Field>
             {resource === 'categories' && (
-              <CategoryFields item={item && 'color' in item ? item : undefined} errors={errors} />
+              <CategoryFields item={category} errors={errors} />
             )}
             {resource === 'payment-methods' && (
               <PaymentFields item={item && 'closingDay' in item ? item : undefined} errors={errors} />
@@ -79,11 +85,21 @@ export function SettingEditor({ resource, item, close }: EditorProps) {
         </div>
         <footer>
           {save.isError && <RequestError error={save.error} />}
-          <button type="submit" className="settings-primary w-full" disabled={save.isPending}>
-            {save.isPending ? '저장 중' : save.isError ? '다시 시도' : '저장'}
-          </button>
+          <div className="setting-actions">
+            {category && (
+              <button type="button" className="setting-delete" disabled={save.isPending} onClick={() => setDeleting(true)}>
+                삭제
+              </button>
+            )}
+            <button type="submit" className="settings-primary" disabled={save.isPending}>
+              {save.isPending ? '저장 중' : save.isError ? '다시 시도' : '저장'}
+            </button>
+          </div>
         </footer>
       </form>
+      {deleting && category && (
+        <DeleteCategoryDialog item={category} onClose={() => setDeleting(false)} onDone={close} />
+      )}
     </dialog>
   )
 }

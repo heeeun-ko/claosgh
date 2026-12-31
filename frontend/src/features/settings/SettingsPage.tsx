@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { EntryTypeSwitch } from '../../shared/components/EntryTypeSwitch'
 import { Icon } from '../../shared/components/Icon'
 import { RequestError } from '../../shared/components/RequestError'
 import { LogoutButton } from '../auth/LogoutButton'
@@ -8,20 +9,22 @@ import { settingsQuery, toggleSetting, useSettingMutation, useSettingOrder } fro
 import { sections } from './labels'
 import { SettingEditor } from './SettingEditor'
 import { SettingList } from './SettingList'
-import type { Setting } from './types'
+import type { CategoryType, Setting } from './types'
 import './settings.css'
 
 export function SettingsPage() {
   const [params] = useSearchParams()
   const section = sections.find(({ resource }) => resource === params.get('tab')) ?? sections[0]
-  return <SettingsSection key={section.resource} {...section} />
+  const categoryType = section.resource === 'categories' && params.get('type') === 'INCOME' ? 'INCOME' : 'EXPENSE'
+  return <SettingsSection key={`${section.resource}-${categoryType}`} {...section} categoryType={categoryType} />
 }
 
-function SettingsSection({ resource, label }: typeof sections[number]) {
+function SettingsSection({ resource, label, categoryType }: typeof sections[number] & { categoryType: CategoryType }) {
+  const [, setParams] = useSearchParams()
   const [editor, setEditor] = useState<Setting | 'new' | null>(null)
-  const list = useQuery(settingsQuery(resource, true))
-  const toggle = useSettingMutation(resource, (item: Setting) => toggleSetting(resource, item))
-  const order = useSettingOrder(resource)
+  const list = useQuery(settingsQuery(resource, true, categoryType))
+  const toggle = useSettingMutation(resource, (item: Setting) => toggleSetting(resource, item, categoryType))
+  const order = useSettingOrder(resource, categoryType)
   const items = list.data ?? []
   const active = order.isPending ? order.variables : items.filter((item) => item.active)
   const hidden = items.filter((item) => !item.active)
@@ -70,6 +73,16 @@ function SettingsSection({ resource, label }: typeof sections[number]) {
             </Link>
           ))}
         </nav>
+        {resource === 'categories' && (
+          <div className="category-type">
+            <EntryTypeSwitch
+              label="카테고리 유형"
+              value={categoryType}
+              disabled={busy}
+              onChange={(type) => setParams({ tab: resource, type }, { replace: true })}
+            />
+          </div>
+        )}
         {list.isPending && <p role="status" className="settings-empty">목록을 불러오고 있어요.</p>}
         {list.isError && <RequestError error={list.error} retry={() => list.refetch()} />}
         {toggle.isError && toggle.variables && (
@@ -123,6 +136,7 @@ function SettingsSection({ resource, label }: typeof sections[number]) {
       {editor && (
         <SettingEditor
           resource={resource}
+          categoryType={categoryType}
           item={editor === 'new' ? undefined : editor}
           close={() => setEditor(null)}
         />

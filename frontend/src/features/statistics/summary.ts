@@ -1,5 +1,5 @@
 import { monthOf } from '../calendar/month'
-import type { Expense } from '../expense/types'
+import type { Expense } from '../entry/types'
 import type { Group, MonthTotal } from './types'
 
 // 캘린더의 월 합계와 같도록 실적 제외 지출도 포함해 내 몫을 더한다.

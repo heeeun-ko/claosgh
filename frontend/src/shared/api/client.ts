@@ -4,11 +4,13 @@ export const connectionError = '서버에 연결할 수 없습니다. 잠시 후
 
 export class ApiError extends Error {
   readonly status: number
+  readonly code?: string
   readonly errors: FieldError[]
 
   constructor(status: number, problem: ProblemDetail) {
     super(problem.detail || connectionError)
     this.status = status
+    this.code = problem.code
     this.errors = problem.errors ?? []
   }
 }

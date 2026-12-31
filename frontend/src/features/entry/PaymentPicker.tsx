@@ -31,7 +31,7 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   options[(next + options.length) % options.length].focus()
 }
 
-export function PaymentPicker({ methods, selected, onSelect }: PaymentPickerProps) {
+export function PaymentPicker({ methods, selected, onSelect, label }: PaymentPickerProps) {
   const trigger = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -70,7 +70,7 @@ export function PaymentPicker({ methods, selected, onSelect }: PaymentPickerProp
         aria-haspopup="dialog"
         onClick={open}
       >
-        결제수단
+        {label}
         <span className="method-value">
           {selected ? <MethodName method={selected} /> : <span>미지정</span>}
           <Icon name="down" />
@@ -86,7 +86,7 @@ export function PaymentPicker({ methods, selected, onSelect }: PaymentPickerProp
       >
         <div className="method-panel">
           <header>
-            <h2 id="method-title">결제수단 선택</h2>
+            <h2 id="method-title">{label} 선택</h2>
             <button type="button" aria-label="닫기" onClick={() => dialog.current?.close()}>
               <Icon name="close" />
             </button>

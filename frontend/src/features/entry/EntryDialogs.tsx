@@ -3,11 +3,11 @@ import { RequestError } from '../../shared/components/RequestError'
 import { formatDate } from '../../shared/date'
 import { formatWon } from '../../shared/money'
 import { AmountInput } from './AmountInput'
-import { useDeleteExpense, useSavePayment } from './api'
+import { useDeleteEntry, useSavePayment } from './api'
 import { fieldError } from './form'
 import type { DeleteProps, DialogProps, PaymentEditorProps } from './types'
 
-function ExpenseDialog({ title, children, busy, onClose }: DialogProps) {
+function EntryDialog({ title, children, busy, onClose }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const element = dialog.current!
@@ -32,14 +32,16 @@ function ExpenseDialog({ title, children, busy, onClose }: DialogProps) {
   )
 }
 
-export function DeleteExpenseDialog({ expense, onClose, onDeleted }: DeleteProps) {
-  const remove = useDeleteExpense(expense.id)
+export function DeleteEntryDialog({ entry, onClose, onDeleted }: DeleteProps) {
+  const income = 'receivedDate' in entry
+  const label = income ? '수입' : '지출'
+  const remove = useDeleteEntry(income ? 'INCOME' : 'EXPENSE', entry.id)
   return (
-    <ExpenseDialog title="지출을 삭제할까요?" busy={remove.isPending} onClose={onClose}>
-      <p className="my-3 font-semibold">{expense.title} · {formatWon(expense.amount)}</p>
+    <EntryDialog title={`${label}을 삭제할까요?`} busy={remove.isPending} onClose={onClose}>
+      <p className="my-3 font-semibold">{entry.title} · {formatWon(entry.amount)}</p>
       <p className="expense-hint">
-        {expense.cardPayments.length > 0 && '카드 결제 회차도 함께 삭제됩니다. '}
-        삭제한 지출은 복구할 수 없어요.
+        {!income && entry.cardPayments.length > 0 && '카드 결제 회차도 함께 삭제됩니다. '}
+        삭제한 {label}은 복구할 수 없어요.
       </p>
       {remove.isError && <RequestError error={remove.error} />}
       <div className="expense-actions">
@@ -55,7 +57,7 @@ export function DeleteExpenseDialog({ expense, onClose, onDeleted }: DeleteProps
           {remove.isPending ? '삭제 중' : remove.isError ? '다시 시도' : '삭제'}
         </button>
       </div>
-    </ExpenseDialog>
+    </EntryDialog>
   )
 }
 
@@ -63,7 +65,7 @@ export function PaymentEditor({ payment, expenseId, onClose }: PaymentEditorProp
   const [amount, setAmount] = useState(String(payment.amount))
   const save = useSavePayment(expenseId, payment.id)
   return (
-    <ExpenseDialog title={`${payment.installmentNo}회차 금액 수정`} busy={save.isPending} onClose={onClose}>
+    <EntryDialog title={`${payment.installmentNo}회차 금액 수정`} busy={save.isPending} onClose={onClose}>
       <form onSubmit={(event) => {
         event.preventDefault()
         if (!save.isPending) save.mutate(amount, { onSuccess: onClose })
@@ -86,6 +88,6 @@ export function PaymentEditor({ payment, expenseId, onClose }: PaymentEditorProp
           </div>
         </fieldset>
       </form>
-    </ExpenseDialog>
+    </EntryDialog>
   )
 }

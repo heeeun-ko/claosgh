@@ -6,9 +6,9 @@ import type { MonthGridProps } from './types'
 
 const compact = new Intl.NumberFormat('ko-KR', { notation: 'compact' })
 
-// 좁은 칸에서 넘치지 않도록 100만 원부터 만 단위로 줄인다. 정확한 금액은 상세와 aria-label에 있다.
-function shortAmount(amount: number) {
-  return amount < 1_000_000 ? amount.toLocaleString('ko-KR') : compact.format(amount)
+// 부호를 포함해 좁은 칸에 들어가도록 만 단위로 줄인다. 정확한 금액은 상세와 aria-label에 표시한다.
+function shortAmount(amount: number, threshold = 1_000_000) {
+  return amount < threshold ? amount.toLocaleString('ko-KR') : compact.format(amount)
 }
 
 export function MonthGrid({ month, selected, calendar, onSelect }: MonthGridProps) {
@@ -22,12 +22,14 @@ export function MonthGrid({ month, selected, calendar, onSelect }: MonthGridProp
       <div className="calendar-grid grid grid-cols-7" role="group" aria-label="날짜 선택">
         {dates.map((date, index) => {
           const spent = calendar?.days.find((day) => day.date === date)?.spent
+          const income = calendar?.incomeDays?.find((day) => day.date === date)?.amount
           const payment = calendar?.cardPayments.some(({ dueDate }) => dueDate === date)
           const fee = calendar?.annualFees.some(({ dueDate }) => dueDate === date)
           const birthday = calendar?.birthday === date
           const label = [
             formatDate(date),
             spent !== undefined && `지출 ${formatWon(spent)}`,
+            income !== undefined && `수입 ${formatWon(income)}`,
             payment && '카드 결제',
             fee && '연회비',
             birthday && '생일',
@@ -45,6 +47,7 @@ export function MonthGrid({ month, selected, calendar, onSelect }: MonthGridProp
             >
               <span className="calendar-number">{index + 1}</span>
               <span className="calendar-spent">{spent !== undefined && shortAmount(spent)}</span>
+              <span className="calendar-income">{income !== undefined && `+${shortAmount(income, 100_000)}`}</span>
               <span className="calendar-marks">
                 {payment && <Icon name="card" />}
                 {fee && <Icon name="receipt" />}

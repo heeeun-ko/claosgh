@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { api } from '../../shared/api/client'
 import { monthDates } from '../calendar/month'
-import type { Expense } from '../expense/types'
+import type { Expense } from '../entry/types'
 
 export function periodExpensesQuery(fromMonth: string, toMonth: string) {
   const from = `${fromMonth}-01`

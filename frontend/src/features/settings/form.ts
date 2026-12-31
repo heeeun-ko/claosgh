@@ -1,6 +1,6 @@
 import { ApiError } from '../../shared/api/client'
 import { paymentTypes } from './labels'
-import type { Resource, Setting, SettingInput } from './types'
+import type { CategoryType, Resource, Setting, SettingInput } from './types'
 
 function invalid(field: string, message: string): never {
   throw new ApiError(400, { detail: '입력값을 확인해 주세요.', errors: [{ field, message }] })
@@ -19,7 +19,7 @@ function integer(form: FormData, name: string) {
   return number
 }
 
-export function readSetting(resource: Resource, form: FormData, item?: Setting): SettingInput {
+export function readSetting(resource: Resource, form: FormData, categoryType: CategoryType, item?: Setting): SettingInput {
   const name = text(form, 'name')
   if (!name) invalid('name', '이름을 입력해 주세요.')
   if (resource === 'persons') return { resource, body: { name } }
@@ -27,6 +27,7 @@ export function readSetting(resource: Resource, form: FormData, item?: Setting):
     return {
       resource,
       body: {
+        type: categoryType,
         name,
         color: text(form, 'color'),
         sortOrder: item?.sortOrder ?? null,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Category, PaymentMethod, Person } from '../settings/types'
+import type { Category, CategoryType, PaymentMethod, Person } from '../settings/types'
 
 export type CardPayment = {
   id: number
@@ -8,44 +8,58 @@ export type CardPayment = {
   dueDate: string
 }
 
-export type ExpenseInput = {
+type EntryInput = {
   title: string
   amount: number
-  usedDate: string
   categoryId: number
   paymentMethodId: number | null
-  installmentMonths: number
-  performanceExcluded: boolean
-  personIds: number[]
   memo: string | null
 }
 
-export type Expense = Omit<ExpenseInput, 'categoryId' | 'paymentMethodId' | 'personIds'> & {
+export type IncomeInput = EntryInput & { receivedDate: string }
+
+export type ExpenseInput = EntryInput & {
+  usedDate: string
+  installmentMonths: number
+  performanceExcluded: boolean
+  personIds: number[]
+}
+
+type EntryDetails = {
   id: number
-  myAmount: number
   category: Pick<Category, 'id' | 'name' | 'color'>
   paymentMethod: Pick<PaymentMethod, 'id' | 'name' | 'type'> | null
+}
+
+export type Income = Omit<IncomeInput, 'categoryId' | 'paymentMethodId'> & EntryDetails
+export type Expense = Omit<ExpenseInput, 'categoryId' | 'paymentMethodId' | 'personIds'> & EntryDetails & {
+  myAmount: number
   persons: Pick<Person, 'id' | 'name'>[]
   cardPayments: CardPayment[]
 }
 
-export type ExpenseDraft = Omit<ExpenseInput, 'amount' | 'categoryId' | 'memo'> & {
+export type Entry = Expense | Income
+
+export type EntryDraft = Omit<ExpenseInput, 'amount' | 'categoryId' | 'memo' | 'usedDate'> & {
+  date: string
   amount: string
   categoryId: number | null
   memo: string
 }
 
-export type ExpenseFormProps = {
-  expense?: Expense
+export type EntryFormProps = {
+  type: CategoryType
+  entry?: Entry
   date: string
+}
+
+export type EntryFieldsProps = {
+  type: CategoryType
   categories: Category[]
   methods: PaymentMethod[]
   persons: Person[]
-}
-
-export type ExpenseFieldsProps = Omit<ExpenseFormProps, 'date' | 'expense'> & {
-  draft: ExpenseDraft
-  change: (patch: Partial<ExpenseDraft>) => void
+  draft: EntryDraft
+  change: (patch: Partial<EntryDraft>) => void
   error: unknown
 }
 
@@ -71,6 +85,7 @@ export type PaymentListProps = {
 }
 
 export type PaymentPickerProps = {
+  label: string
   methods: PaymentMethod[]
   selected?: PaymentMethod
   onSelect: (method?: PaymentMethod) => void
@@ -90,7 +105,7 @@ export type PaymentEditorProps = {
 }
 
 export type DeleteProps = {
-  expense: Expense
+  entry: Entry
   onClose: () => void
   onDeleted: () => void
 }

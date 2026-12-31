@@ -4,26 +4,76 @@ import { Link } from 'react-router'
 import { Icon } from '../../shared/components/Icon'
 import { RequestError } from '../../shared/components/RequestError'
 import { formatWon } from '../../shared/money'
-import { DeleteExpenseDialog } from '../expense/ExpenseDialogs'
-import type { Expense } from '../expense/types'
-import { dayExpensesQuery } from './api'
+import { DeleteEntryDialog } from '../entry/EntryDialogs'
+import type { Entry } from '../entry/types'
+import { dayEntriesQuery } from './api'
 import { formatDay } from './month'
 import type { DayDetailProps } from './types'
 
-function description({ category, paymentMethod, installmentMonths, persons }: Expense) {
-  return [
-    category.name,
-    paymentMethod?.name,
-    installmentMonths > 1 && `${installmentMonths}개월 할부`,
-    persons.length > 0 && `${persons.map(({ name }) => name).join(', ')} 함께`,
-  ].filter(Boolean).join(' · ')
+function description(entry: Entry) {
+  const parts = [entry.category.name, entry.paymentMethod?.name]
+  if ('usedDate' in entry) {
+    if (entry.installmentMonths > 1) parts.push(`${entry.installmentMonths}개월 할부`)
+    if (entry.persons.length > 0) parts.push(`${entry.persons.map(({ name }) => name).join(', ')} 함께`)
+  }
+  return parts.filter(Boolean).join(' · ')
+}
+
+function amountOf(entry: Entry) {
+  return 'myAmount' in entry ? entry.myAmount : entry.amount
+}
+
+function DayEntries({ items, onDelete }: { items: Entry[]; onDelete: (item: Entry) => void }) {
+  if (!items.length) return null
+  const income = 'receivedDate' in items[0]
+  const label = income ? '수입' : '지출'
+  const total = items.reduce((sum, entry) => sum + amountOf(entry), 0)
+  const color = income ? 'calendar-income' : undefined
+
+  return (
+    <>
+      <div className="calendar-group flex items-center justify-between gap-2">
+        <h3>{label} <span>{items.length}</span></h3>
+        <strong className={color}>{formatWon(total)}</strong>
+      </div>
+      <ul className="calendar-list">
+        {items.map((entry) => {
+          const amount = formatWon(amountOf(entry))
+          const name = `${label} ${entry.title} ${amount}`
+          return (
+            <li key={entry.id}>
+              <Link
+                to={`/${income ? 'incomes' : 'expenses'}/${entry.id}/edit`}
+                aria-label={`${name} 수정`}
+              >
+                <span className="calendar-dot" style={{ backgroundColor: entry.category.color }} />
+                <span className="min-w-0 flex-1">
+                  <strong>{entry.title}</strong>
+                  <span className="calendar-hint">{description(entry)}</span>
+                </span>
+                <strong className={color}>{income && '+'}{amount}</strong>
+                <Icon name="edit" />
+              </Link>
+              <button
+                type="button"
+                className="calendar-delete"
+                aria-label={`${name} 삭제`}
+                onClick={() => onDelete(entry)}
+              >
+                <Icon name="trash" />
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
 }
 
 export function DayDetail({ date, calendar }: DayDetailProps) {
-  const [deleting, setDeleting] = useState<Expense | null>(null)
-  const expenses = useQuery(dayExpensesQuery(date))
-  const items = expenses.data ?? []
-  const total = items.reduce((sum, { myAmount }) => sum + myAmount, 0)
+  const [deleting, setDeleting] = useState<Entry | null>(null)
+  const expenses = useQuery(dayEntriesQuery('expenses', date))
+  const incomes = useQuery(dayEntriesQuery('incomes', date))
   const birthday = calendar?.birthday === date
   const schedules = [
     ...(calendar?.cardPayments ?? []).map((item) => ({ ...item, label: '카드 결제', icon: 'card' as const })),
@@ -35,42 +85,15 @@ export function DayDetail({ date, calendar }: DayDetailProps) {
       <h2 id="day-title" className="text-lg font-bold">{formatDay(date)}</h2>
       {birthday && <p className="calendar-birthday"><Icon name="cake" />생일이에요</p>}
 
-      <div className="calendar-group flex items-center justify-between gap-2">
-        <h3>지출 {expenses.data && <span>{items.length}</span>}</h3>
-        {items.length > 0 && <strong>{formatWon(total)}</strong>}
-      </div>
       {expenses.isPending && <p role="status" className="calendar-empty">지출을 불러오고 있어요.</p>}
       {expenses.isError && <RequestError error={expenses.error} retry={() => expenses.refetch()} />}
-      {expenses.data && (items.length > 0 ? (
-        <ul className="calendar-list">
-          {items.map((expense) => (
-            <li key={expense.id}>
-              <Link
-                to={`/expenses/${expense.id}/edit`}
-                aria-label={`${expense.title} ${formatWon(expense.myAmount)} 수정`}
-              >
-                <span className="calendar-dot" style={{ backgroundColor: expense.category.color }} />
-                <span className="min-w-0 flex-1">
-                  <strong>{expense.title}</strong>
-                  <span className="calendar-hint">{description(expense)}</span>
-                </span>
-                <strong>{formatWon(expense.myAmount)}</strong>
-                <Icon name="edit" />
-              </Link>
-              <button
-                type="button"
-                className="calendar-delete"
-                aria-label={`${expense.title} ${formatWon(expense.myAmount)} 삭제`}
-                onClick={() => setDeleting(expense)}
-              >
-                <Icon name="trash" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="calendar-empty">이날은 지출이 없어요.</p>
-      ))}
+      {expenses.data && <DayEntries items={expenses.data} onDelete={setDeleting} />}
+      {incomes.isPending && <p role="status" className="calendar-empty">수입을 불러오고 있어요.</p>}
+      {incomes.isError && <RequestError error={incomes.error} retry={() => incomes.refetch()} />}
+      {incomes.data && <DayEntries items={incomes.data} onDelete={setDeleting} />}
+      {expenses.data?.length === 0 && incomes.data?.length === 0 && (
+        <p className="calendar-empty">이날은 지출과 수입이 없어요.</p>
+      )}
 
       {schedules.length > 0 && (
         <>
@@ -93,8 +116,8 @@ export function DayDetail({ date, calendar }: DayDetailProps) {
         </>
       )}
       {deleting && (
-        <DeleteExpenseDialog
-          expense={deleting}
+        <DeleteEntryDialog
+          entry={deleting}
           onClose={() => setDeleting(null)}
           onDeleted={() => setDeleting(null)}
         />

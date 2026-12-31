@@ -3,7 +3,7 @@ import { Icon } from '../../shared/components/Icon'
 import { AmountInput } from './AmountInput'
 import { PaymentPicker } from './PaymentPicker'
 import { fieldError } from './form'
-import type { ChoiceProps, ExpenseFieldsProps } from './types'
+import type { ChoiceProps, EntryFieldsProps } from './types'
 
 function Choices({ label, options, selected, onSelect, error }: ChoiceProps) {
   return (
@@ -32,9 +32,10 @@ function Choices({ label, options, selected, onSelect, error }: ChoiceProps) {
   )
 }
 
-export function ExpenseFields({
-  categories, methods, persons, draft, change, error,
-}: ExpenseFieldsProps) {
+export function EntryFields({
+  type, categories, methods, persons, draft, change, error,
+}: EntryFieldsProps) {
+  const income = type === 'INCOME'
   const selectedMethod = methods.find(({ id }) => id === draft.paymentMethodId)
   const message = (name: string) => {
     const text = fieldError(error, name)
@@ -60,7 +61,7 @@ export function ExpenseFields({
           error={fieldError(error, 'categoryId')}
         />
       ) : (
-        <Link className="expense-empty" to="/settings?tab=categories">
+        <Link className="expense-empty" to={`/settings?tab=categories&type=${type}`}>
           사용 중인 카테고리가 없어요. 설정에서 추가해 주세요.
         </Link>
       )}
@@ -70,7 +71,7 @@ export function ExpenseFields({
           <input
             type="text"
             maxLength={255}
-            placeholder="예) 점심 식사"
+            placeholder={income ? '예) 12월 급여' : '예) 점심 식사'}
             value={draft.title}
             onChange={(event) => change({ title: event.target.value })}
           />
@@ -79,17 +80,18 @@ export function ExpenseFields({
       </div>
       <div className="expense-options">
         <label>
-          날짜
+          {income ? '입금일' : '날짜'}
           <input
             type="date"
             min="0001-01-01"
             max="9999-12-31"
-            value={draft.usedDate}
-            onChange={(event) => change({ usedDate: event.target.value })}
+            value={draft.date}
+            onChange={(event) => change({ date: event.target.value })}
           />
         </label>
-        {message('usedDate')}
+        {message(income ? 'receivedDate' : 'usedDate')}
         <PaymentPicker
+          label={income ? '입금 수단' : '결제수단'}
           methods={methods}
           selected={selectedMethod}
           onSelect={(method) => change({
@@ -98,7 +100,7 @@ export function ExpenseFields({
           })}
         />
         {message('paymentMethodId')}
-        {selectedMethod?.type === 'CREDIT' && (
+        {!income && selectedMethod?.type === 'CREDIT' && (
           <label>
             할부
             <select
@@ -114,36 +116,40 @@ export function ExpenseFields({
         )}
         {message('installmentMonths')}
       </div>
-      {persons.length > 0 ? (
-        <Choices
-          label="함께 쓴 사람"
-          options={persons}
-          selected={draft.personIds}
-          onSelect={(id) => change({
-            personIds: draft.personIds.includes(id)
-              ? draft.personIds.filter((personId) => personId !== id)
-              : [...draft.personIds, id],
-          })}
-          error={fieldError(error, 'personIds')}
-        />
-      ) : (
-        <div>
-          <p className="font-semibold">함께 쓴 사람</p>
-          <p className="expense-hint">설정에서 사람을 추가하면 여기서 선택할 수 있어요.</p>
-        </div>
+      {!income && (
+        <>
+          {persons.length > 0 ? (
+            <Choices
+              label="함께 쓴 사람"
+              options={persons}
+              selected={draft.personIds}
+              onSelect={(id) => change({
+                personIds: draft.personIds.includes(id)
+                  ? draft.personIds.filter((personId) => personId !== id)
+                  : [...draft.personIds, id],
+              })}
+              error={fieldError(error, 'personIds')}
+            />
+          ) : (
+            <div>
+              <p className="font-semibold">함께 쓴 사람</p>
+              <p className="expense-hint">설정에서 사람을 추가하면 여기서 선택할 수 있어요.</p>
+            </div>
+          )}
+          <div>
+            <label className="expense-switch">
+              카드 실적 제외
+              <input
+                type="checkbox"
+                role="switch"
+                checked={draft.performanceExcluded}
+                onChange={(event) => change({ performanceExcluded: event.target.checked })}
+              />
+            </label>
+            {message('performanceExcluded')}
+          </div>
+        </>
       )}
-      <div>
-        <label className="expense-switch">
-          카드 실적 제외
-          <input
-            type="checkbox"
-            role="switch"
-            checked={draft.performanceExcluded}
-            onChange={(event) => change({ performanceExcluded: event.target.checked })}
-          />
-        </label>
-        {message('performanceExcluded')}
-      </div>
       <div>
         <label className="expense-field">
           메모

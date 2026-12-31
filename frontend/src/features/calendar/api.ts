@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { api } from '../../shared/api/client'
-import type { Expense } from '../expense/types'
+import type { Expense, Income } from '../entry/types'
 import type { Calendar } from './types'
 
 const options = { networkMode: 'always', retry: false } as const
@@ -13,10 +13,10 @@ export function calendarQuery(month: string) {
   })
 }
 
-export function dayExpensesQuery(date: string) {
+export function dayEntriesQuery(resource: 'expenses' | 'incomes', date: string) {
   return queryOptions({
     ...options,
-    queryKey: ['expenses', 'list', { from: date, to: date }],
-    queryFn: ({ signal }) => api<Expense[]>(`/api/expenses?from=${date}&to=${date}`, { signal }),
+    queryKey: [resource, 'list', { from: date, to: date }],
+    queryFn: ({ signal }) => api<Expense[] | Income[]>(`/api/${resource}?from=${date}&to=${date}`, { signal }),
   })
 }

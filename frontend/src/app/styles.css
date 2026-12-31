@@ -60,6 +60,31 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+.entry-type {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--canvas);
+  border-radius: 1rem;
+}
+
+.entry-type button {
+  min-width: 4rem;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.entry-type button[aria-pressed="true"] {
+  color: var(--accent-dark);
+  background: var(--surface);
+  box-shadow: 0 1px 4px var(--line);
+  font-weight: 700;
+}
+
 .request-error {
   margin-block: 1rem;
   padding: 0.875rem 1rem;

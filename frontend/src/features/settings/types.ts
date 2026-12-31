@@ -19,7 +19,8 @@ export type PaymentMethodInput = {
 type SettingBase = { id: number; name: string; active: boolean; sortOrder: number }
 
 export type PaymentMethod = SettingBase & PaymentMethodInput
-export type Category = SettingBase & { type: 'EXPENSE'; color: string }
+export type CategoryType = 'EXPENSE' | 'INCOME'
+export type Category = SettingBase & { type: CategoryType; color: string }
 export type Person = SettingBase
 
 export type SettingsMap = {
@@ -33,14 +34,17 @@ export type Setting = SettingsMap[Resource]
 
 export type SettingInput =
   | { resource: 'payment-methods'; body: PaymentMethodInput }
-  | { resource: 'categories'; body: { name: string; color: string; sortOrder: number | null } }
+  | { resource: 'categories'; body: { type: CategoryType; name: string; color: string; sortOrder: number | null } }
   | { resource: 'persons'; body: { name: string } }
 
 export type EditorProps = {
   resource: Resource
+  categoryType: CategoryType
   item?: Setting
   close: () => void
 }
+
+export type DeleteCategoryProps = { item: Category; onClose: () => void; onDone: () => void }
 
 export type FieldProps = {
   name: string

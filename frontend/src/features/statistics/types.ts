@@ -1,4 +1,4 @@
-import type { Expense } from '../expense/types'
+import type { Expense } from '../entry/types'
 import type { PaymentType } from '../settings/types'
 
 export type MonthTotal = { month: string; total: number }

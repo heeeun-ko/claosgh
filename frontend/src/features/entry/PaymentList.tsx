@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Icon } from '../../shared/components/Icon'
 import { formatDate } from '../../shared/date'
 import { formatWon } from '../../shared/money'
-import { PaymentEditor } from './ExpenseDialogs'
+import { PaymentEditor } from './EntryDialogs'
 import type { CardPayment, PaymentListProps } from './types'
 
 export function PaymentList({ expense, changed, disabled }: PaymentListProps) {

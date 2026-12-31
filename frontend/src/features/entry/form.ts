@@ -1,18 +1,24 @@
 import { ApiError } from '../../shared/api/client'
 import { isDate } from '../../shared/date'
-import type { Expense, ExpenseDraft, ExpenseInput } from './types'
+import type { CategoryType } from '../settings/types'
+import type { Entry, EntryDraft, Expense, ExpenseInput, IncomeInput } from './types'
 
-export function initialDraft(date: string, expense?: Expense): ExpenseDraft {
+export function entryDate(entry: Entry) {
+  return 'receivedDate' in entry ? entry.receivedDate : entry.usedDate
+}
+
+export function initialDraft(date: string, entry?: Entry): EntryDraft {
+  const expense = entry && 'usedDate' in entry ? entry : undefined
   return {
-    amount: expense ? String(expense.amount) : '',
-    categoryId: expense?.category.id ?? null,
-    title: expense?.title ?? '',
-    usedDate: expense?.usedDate ?? date,
-    paymentMethodId: expense?.paymentMethod?.id ?? null,
+    amount: entry ? String(entry.amount) : '',
+    categoryId: entry?.category.id ?? null,
+    title: entry?.title ?? '',
+    date: entry ? entryDate(entry) : date,
+    paymentMethodId: entry?.paymentMethod?.id ?? null,
     installmentMonths: expense?.installmentMonths ?? 1,
     personIds: expense?.persons.map(({ id }) => id) ?? [],
     performanceExcluded: expense?.performanceExcluded ?? false,
-    memo: expense?.memo ?? '',
+    memo: entry?.memo ?? '',
   }
 }
 
@@ -27,28 +33,31 @@ export function readAmount(value: string) {
   return amount
 }
 
-export function expenseInput(draft: ExpenseDraft): ExpenseInput {
+export function entryInput(type: CategoryType, draft: EntryDraft): IncomeInput | ExpenseInput {
   const amount = readAmount(draft.amount)
   if (draft.categoryId === null) invalid('categoryId', '카테고리를 선택해 주세요.')
-  if (!draft.title.trim()) invalid('title', '지출 내용을 입력해 주세요.')
-  if (!isDate(draft.usedDate)) invalid('usedDate', '날짜를 확인해 주세요.')
-  if (amount < draft.installmentMonths) invalid('amount', '결제 금액은 할부 개월 수 이상이어야 해요.')
-  // PUT은 전체 교체다. 응답 전용 값과 결제 회차는 포함하지 않는다.
-  return {
+  if (!draft.title.trim()) invalid('title', type === 'INCOME' ? '수입 내용을 입력해 주세요.' : '지출 내용을 입력해 주세요.')
+  if (!isDate(draft.date)) invalid(type === 'INCOME' ? 'receivedDate' : 'usedDate', '날짜를 확인해 주세요.')
+  const common = {
     title: draft.title.trim(),
     amount,
-    usedDate: draft.usedDate,
     categoryId: draft.categoryId,
     paymentMethodId: draft.paymentMethodId,
+    memo: draft.memo || null,
+  }
+  if (type === 'INCOME') return { ...common, receivedDate: draft.date }
+  if (amount < draft.installmentMonths) invalid('amount', '결제 금액은 할부 개월 수 이상이어야 해요.')
+  return {
+    ...common,
+    usedDate: draft.date,
     installmentMonths: draft.installmentMonths,
     performanceExcluded: draft.performanceExcluded,
     personIds: [...new Set(draft.personIds)],
-    memo: draft.memo || null,
   }
 }
 
-export function resetsPayments(draft: ExpenseDraft, expense: Expense) {
-  return Number(draft.amount) !== expense.amount || draft.usedDate !== expense.usedDate
+export function resetsPayments(draft: EntryDraft, expense: Expense) {
+  return Number(draft.amount) !== expense.amount || draft.date !== expense.usedDate
     || draft.paymentMethodId !== (expense.paymentMethod?.id ?? null)
     || draft.installmentMonths !== expense.installmentMonths
 }

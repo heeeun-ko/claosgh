@@ -1,12 +1,17 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../shared/api/client'
-import type { Resource, Setting, SettingInput, SettingsMap } from './types'
+import type { Category, CategoryType, Resource, Setting, SettingInput, SettingsMap } from './types'
 
-export function settingsQuery<K extends Resource>(resource: K, includeInactive = false) {
+function typeQuery(resource: Resource, type: CategoryType) {
+  return resource === 'categories' ? `?type=${type}` : ''
+}
+
+export function settingsQuery<K extends Resource>(resource: K, includeInactive = false, categoryType: CategoryType = 'EXPENSE') {
+  const type = resource === 'categories' ? categoryType : undefined
   return queryOptions({
-    queryKey: ['settings', resource, { includeInactive }],
+    queryKey: ['settings', resource, { includeInactive, type }],
     queryFn: ({ signal }) => api<SettingsMap[K][]>(
-      `/api/${resource}?includeInactive=${includeInactive}`,
+      `/api/${resource}?includeInactive=${includeInactive}${type ? `&type=${type}` : ''}`,
       { signal },
     ),
     retry: false,
@@ -20,8 +25,8 @@ export function saveSetting({ resource, body }: SettingInput, id?: number) {
     : api<Setting>(`/api/${resource}/${id}`, { method: 'PUT', body })
 }
 
-export function toggleSetting(resource: Resource, item: Setting) {
-  return api<Setting>(`/api/${resource}/${item.id}/active`, {
+export function toggleSetting(resource: Resource, item: Setting, type: CategoryType) {
+  return api<Setting>(`/api/${resource}/${item.id}/active${typeQuery(resource, type)}`, {
     method: 'PATCH',
     body: { active: !item.active },
   })
@@ -33,14 +38,33 @@ export function useSettingMutation<T>(resource: Resource, save: (data: T) => Pro
     mutationFn: save,
     retry: false,
     networkMode: 'always',
-    onSuccess: () => client.invalidateQueries({ queryKey: ['settings', resource] }),
+    onSuccess: (item) => {
+      const refresh = [client.invalidateQueries({ queryKey: ['settings', resource] })]
+      if ('color' in item) {
+        refresh.push(client.invalidateQueries({ queryKey: [item.type === 'INCOME' ? 'incomes' : 'expenses'] }))
+      } else {
+        refresh.push(client.invalidateQueries({ queryKey: ['expenses'] }))
+        if (resource === 'payment-methods') refresh.push(client.invalidateQueries({ queryKey: ['incomes'] }))
+      }
+      return Promise.all(refresh)
+    },
   })
 }
 
-export function useSettingOrder(resource: Resource) {
+export function useDeleteCategory({ id, type }: Category) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (ordered: Setting[]) => api<void>(`/api/${resource}/order`, {
+    mutationFn: () => api<void>(`/api/categories/${id}${typeQuery('categories', type)}`, { method: 'DELETE' }),
+    networkMode: 'always',
+    retry: false,
+    onSettled: () => client.invalidateQueries({ queryKey: ['settings', 'categories'] }),
+  })
+}
+
+export function useSettingOrder(resource: Resource, type: CategoryType) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (ordered: Setting[]) => api<void>(`/api/${resource}/order${typeQuery(resource, type)}`, {
       method: 'PATCH',
       body: { ids: ordered.map((item) => item.id) },
     }),

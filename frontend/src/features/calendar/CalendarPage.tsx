@@ -45,10 +45,18 @@ export function CalendarPage() {
           <button type="button" aria-label="다음 달" onClick={() => moveMonth(1)}><Icon name="right" /></button>
         </div>
       </header>
-      <p className="calendar-total">
-        <span>이달의 지출</span>
-        <strong>{calendar.data ? formatWon(calendar.data.totalSpent) : '-'}</strong>
-      </p>
+      <div className="calendar-total">
+        <p>
+          <span>이달의 지출</span>
+          <strong>{calendar.data ? formatWon(calendar.data.totalSpent) : '-'}</strong>
+        </p>
+        <p>
+          <span>이달의 수입</span>
+          <strong className="calendar-income">
+            {calendar.data?.totalIncome !== undefined ? formatWon(calendar.data.totalIncome) : '-'}
+          </strong>
+        </p>
+      </div>
       {calendar.isError && <RequestError error={calendar.error} retry={() => calendar.refetch()} />}
       <MonthGrid month={month} selected={selected} calendar={calendar.data} onSelect={select} />
       <DayDetail key={selected} date={selected} calendar={calendar.data} />

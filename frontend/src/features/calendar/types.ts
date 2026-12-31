@@ -1,5 +1,7 @@
 export type DailySpending = { date: string; spent: number; count: number }
 
+export type DailyIncome = { date: string; amount: number; count: number }
+
 export type ScheduledAmount = {
   paymentMethodId: number
   name: string
@@ -11,6 +13,8 @@ export type Calendar = {
   month: string
   totalSpent: number
   days: DailySpending[]
+  totalIncome: number
+  incomeDays: DailyIncome[]
   cardPayments: ScheduledAmount[]
   annualFees: ScheduledAmount[]
   birthday: string | null
